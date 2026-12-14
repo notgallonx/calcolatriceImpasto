@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Time Out – Calcolatrice Impasti</title>
+
+  <!-- PWA & iOS Safari Meta Tags -->
+  <meta name="description" content="Calcolatrice mobile-first per gli impasti della Pizzeria Time Out: scala le ricette in proporzione e calcola le percentuali del panettiere.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Time Out Impasti">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#bc2f24">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1412">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Icone & Manifest (percorsi relativi per GitHub Pages) -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <style>
+:root {
+  --bg: #f6f3ef;
+  --surface: #ffffff;
+  --surface-alt: #f0ebe4;
+  --text: #1c1816;
+  --text-muted: #6b615b;
+  --border: #e3dbd2;
+  --accent: #bc2f24;
+  --accent-strong: #9e231a;
+  --accent-soft: rgba(188, 47, 36, 0.12);
+  --topbar-bg: #bc2f24;
+  --topbar-text: #ffffff;
+  --success: #1f7a43;
+  --danger: #c62828;
+  --danger-soft: rgba(198, 40, 40, 0.12);
+  --shadow: 0 2px 10px rgba(28, 24, 22, 0.06);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --tap-min: 46px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12100f;
+    --surface: #1e1a18;
+    --surface-alt: #282320;
+    --text: #f5f0eb;
+    --text-muted: #aba098;
+    --border: #342d29;
+    --accent: #e05344;
+    --accent-strong: #c93f31;
+    --accent-soft: rgba(224, 83, 68, 0.18);
+    --topbar-bg: #1a1412;
+    --topbar-text: #f5f0eb;
+    --success: #46b872;
+    --danger: #ef5350;
+    --danger-soft: rgba(239, 83, 80, 0.18);
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.view[hidden] {
+  display: none !important;
+}
+
+/* ==================== TOP BAR (Safe Area Top) ==================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
+  background: var(--topbar-bg);
+  color: var(--topbar-text);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.brand-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: block;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: clamp(0.95rem, 4.1vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-subtitle {
+  margin: 0;
+  font-size: 0.72rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-title-center {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--topbar-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.results-header .icon-pill-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.icon-pill-btn:active {
+  opacity: 0.75;
+  transform: scale(0.97);
+}
+
+.nav-btn {
+  min-height: 40px;
+  min-width: 68px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: var(--topbar-text);
+  font-size: 1rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.nav-btn-accent {
+  justify-content: flex-end;
+  font-weight: 700;
+}
+
+.nav-btn:active {
+  opacity: 0.7;
+}
+
+/* ==================== BODY & BOTTOM BAR ==================== */
+.view-body {
+  flex: 1;
+  padding: 14px calc(14px + env(safe-area-inset-right)) 28px calc(14px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  padding: 10px calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  background: linear-gradient(to top, var(--bg) 78%, rgba(0, 0, 0, 0));
+}
+
+/* ==================== CARDS & BUTTONS ==================== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.btn-lg {
+  min-height: 52px;
+  font-size: 1.06rem;
+  border-radius: 14px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(188, 47, 36, 0.25);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.plus-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* ==================== DOUGH LIST (SCREEN 1) ==================== */
+.dough-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dough-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dough-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dough-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.dough-meta {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.ref-highlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.hydration-chip {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dough-preview {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dough-card-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.empty-text {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+/* ==================== EDIT VIEW (SCREEN 2) ==================== */
+.wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.step-pill {
+  text-align: center;
+  padding: 7px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.step-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.step-pill.is-done {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.edit-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-step[hidden],
+.wizard-stepper[hidden] {
+  display: none !important;
+}
+
+.wizard-summary-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.text-input,
+.unit-select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 16px; /* Previene zoom automatico iOS */
+}
+
+.text-input:focus,
+.unit-select:focus,
+.calc-number-input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.summary-strip {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.section-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ingredients-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ing-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow);
+}
+
+.ing-row.is-ref {
+  border: 2px solid var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent), var(--shadow);
+  background: linear-gradient(to bottom, var(--accent-soft), var(--surface) 58px);
+}
+
+.ing-ref-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ing-top {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.ing-bottom {
+  display: grid;
+  grid-template-columns: 1fr 94px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.ref-pill {
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ref-pill.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.remove-ing-btn {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-ing-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.baker-pct-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: center;
+  min-width: 68px;
+}
+
+.error-banner {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.danger-zone {
+  margin-top: 8px;
+}
+
+/* ==================== CALCULATE VIEW (SCREEN 3) ==================== */
+.calc-input-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent), var(--shadow);
+}
+
+.calc-ref-kicker {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.calc-ref-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.calc-ref-header .field-label {
+  margin-bottom: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ref-badge {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.calc-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.calc-number-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.calc-number-input {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 40px 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.clear-input-btn {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unit-toggle {
+  display: flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  gap: 4px;
+}
+
+.unit-toggle-btn {
+  min-width: 48px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unit-toggle-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.inline-error {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.calc-placeholder {
+  text-align: center;
+  padding: 28px 18px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.results-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.results-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.factor-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-item.is-ref {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 10px;
+  margin: 4px -6px;
+  border-bottom-color: transparent;
+}
+
+.result-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.result-name-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.result-name {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.result-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.result-qty {
+  font-size: 1.2rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.total-weight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.total-label {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.total-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ==================== MODAL & TOAST ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+}
+
+.modal-message {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  background: #1f1b19;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.toast[hidden] {
+  display: none !important;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SCHERMATA 1: LISTA IMPASTI ==================== -->
+    <section id="view-list" class="view is-active" aria-labelledby="list-title">
+      <header class="topbar topbar-brand">
+        <div class="brand-group">
+          <svg class="brand-logo" viewBox="0 0 100 100" width="38" height="38" role="img" aria-label="Logo Pizzeria Time Out">
+            <rect width="100" height="100" rx="22" fill="#bc2f24"/>
+            <circle cx="50" cy="50" r="35" fill="#e09f48"/>
+            <circle cx="50" cy="50" r="28" fill="#fff5e0"/>
+            <path d="M50 50 L50 22 A28 28 0 0 1 74.2 36 Z" fill="#ffd66b"/>
+            <circle cx="58" cy="37" r="4" fill="#b0241c"/>
+            <circle cx="65" cy="43" r="3" fill="#b0241c"/>
+            <line x1="50" y1="50" x2="35" y2="41" stroke="#261c18" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="67" y2="60" stroke="#261c18" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="4.5" fill="#261c18"/>
+          </svg>
+          <div class="brand-text">
+            <h1 id="list-title" class="topbar-title">Time Out Impasti</h1>
+            <p class="topbar-subtitle">Calcolatrice pizzeria</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-export-pdf" class="icon-pill-btn" aria-label="Esporta impasti in PDF" title="Esporta PDF">
+            <span aria-hidden="true">↑</span> Esporta
+          </button>
+          <button type="button" id="btn-import-pdf" class="icon-pill-btn" aria-label="Importa impasti da PDF" title="Importa PDF">
+            <span aria-hidden="true">↓</span> Importa
+          </button>
+          <input type="file" id="import-file-input" accept=".pdf,application/pdf" hidden>
+        </div>
+      </header>
+
+      <main class="view-body">
+        <div id="dough-list" class="dough-list" role="list"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-title">Nessun impasto salvato</p>
+          <p class="empty-text">Crea il tuo primo impasto oppure ripristina le ricette di esempio.</p>
+          <button type="button" id="btn-restore-defaults" class="btn btn-secondary">Ripristina esempi</button>
+        </div>
+      </main>
+
+      <footer class="bottom-bar">
+        <button type="button" id="btn-new-dough" class="btn btn-primary btn-lg btn-block">
+          <span class="plus-icon" aria-hidden="true">+</span> Nuovo impasto
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== SCHERMATA 2: MODIFICA IMPASTO ==================== -->
+    <section id="view-edit" class="view" aria-labelledby="edit-title" hidden>
+      <header class="topbar">
+        <button type="button" id="btn-edit-back" class="nav-btn">
+          <span aria-hidden="true">‹</span> Indietro
+        </button>
+        <h1 id="edit-title" class="topbar-title-center">Modifica impasto</h1>
+        <button type="button" id="btn-edit-save-top" class="nav-btn nav-btn-accent">Salva</button>
+      </header>
+
+      <main class="view-body">
+        <div id="edit-stepper" class="wizard-stepper" aria-label="Passaggi creazione impasto" hidden>
+          <span class="step-pill" data-step="1">1. Nome</span>
+          <span class="step-pill" data-step="2">2. Ingredienti</span>
+          <span class="step-pill" data-step="3">3. Riepilogo</span>
+        </div>
+
+        <div id="edit-error-banner" class="error-banner" role="alert" hidden></div>
+
+        <div id="edit-step-name" class="edit-step">
+          <div class="card">
+            <label for="dough-name-input" class="field-label">Nome impasto</label>
+            <input
+              type="text"
+              id="dough-name-input"
+              class="text-input"
+              placeholder="es. Pizza classica, Focaccia..."
+              maxlength="60"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div id="edit-step-ingredients" class="edit-step">
+          <div id="edit-bakers-summary" class="summary-strip" aria-live="polite"></div>
+
+          <div class="section-header">
+            <h2 class="section-title">Ingredienti della ricetta</h2>
+            <span class="section-hint">Scegli la base con <strong>Rif.</strong></span>
+          </div>
+
+          <div id="edit-ingredients-list" class="ingredients-editor"></div>
+
+          <button type="button" id="btn-add-ingredient" class="btn btn-secondary btn-block">
+            + Aggiungi ingrediente
+          </button>
+
+          <div id="delete-dough-wrap" class="danger-zone" hidden>
+            <button type="button" id="btn-delete-dough" class="btn btn-danger-outline btn-block">
+              Elimina impasto
+            </button>
+          </div>
+        </div>
+
+        <div id="edit-step-summary" class="edit-step" hidden>
+          <div id="wizard-summary-card" class="card results-card"></div>
+        </div>
+      </main>
+
+      <footer class="bottom-bar">
+        <button type="button" id="btn-edit-save-bottom" class="btn btn-primary btn-lg btn-block">
+          Salva impasto
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== SCHERMATA 3: CALCOLA ==================== -->
+    <section id="view-calc" class="view" aria-labelledby="calc-dough-title" hidden>
+      <header class="topbar">
+        <button type="button" id="btn-calc-back" class="nav-btn">
+          <span aria-hidden="true">‹</span> Impasti
+        </button>
+        <h1 id="calc-dough-title" class="topbar-title-center">Calcola</h1>
+        <button type="button" id="btn-calc-edit" class="nav-btn nav-btn-accent">Modifica</button>
+      </header>
+
+      <main class="view-body">
+        <div class="card calc-input-card">
+          <div class="calc-ref-kicker">★ Ingrediente di riferimento</div>
+          <div class="calc-ref-header">
+            <span class="field-label" id="calc-input-label">Quantità di Acqua</span>
+            <span class="ref-badge" id="calc-ref-saved">Ricetta: 600 ml</span>
+          </div>
+
+          <div class="calc-input-row">
+            <div class="calc-number-wrap">
+              <input
+                type="text"
+                id="calc-input"
+                class="calc-number-input"
+                inputmode="decimal"
+                placeholder="0"
+                autocomplete="off"
+                aria-labelledby="calc-input-label"
+              >
+              <button type="button" id="btn-calc-clear" class="clear-input-btn" aria-label="Cancella valore" hidden>✕</button>
+            </div>
+            <div id="calc-unit-toggle" class="unit-toggle" role="group" aria-label="Unità di misura"></div>
+          </div>
+
+          <p id="calc-error" class="inline-error" role="alert" hidden></p>
+        </div>
+
+        <div id="calc-placeholder" class="calc-placeholder">
+          <p>Inserisci la quantità dell'ingrediente di riferimento per ottenere subito tutte le dosi proporzionate.</p>
+        </div>
+
+        <div id="calc-results-card" class="card results-card" hidden>
+          <div class="results-header">
+            <div>
+              <h2 class="results-title">Dosi finali</h2>
+              <span id="calc-factor-badge" class="factor-badge"></span>
+            </div>
+            <button type="button" id="btn-copy-results" class="icon-pill-btn">
+              Copia
+            </button>
+          </div>
+
+          <ul id="calc-results-list" class="results-list"></ul>
+
+          <div class="total-weight-row">
+            <span class="total-label">Peso totale impasto</span>
+            <strong id="calc-total-weight" class="total-value">0 g</strong>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Modale in-app (conferme / importazione JSON) -->
+  <div id="app-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title"></h2>
+      <p id="modal-message" class="modal-message"></p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'timeout_impasti_v1';
+  const STORAGE_INIT_KEY = 'timeout_impasti_initialized_v1';
+  const VALID_UNITS = ['g', 'kg', 'ml', 'l'];
+
+  // ==================== DEFAULT PRESETS ====================
+  function createDefaultDoughs() {
+    return [
+      {
+        id: 'pizza-classica',
+        name: 'Pizza classica',
+        refIngredientId: 'ing-acqua-classica',
+        ingredients: [
+          { id: 'ing-farina-classica', name: 'Farina', quantity: 1, unit: 'kg' },
+          { id: 'ing-acqua-classica', name: 'Acqua', quantity: 600, unit: 'ml' },
+          { id: 'ing-olio-classica', name: 'Olio', quantity: 30, unit: 'ml' },
+          { id: 'ing-sale-classica', name: 'Sale', quantity: 30, unit: 'g' }
+        ]
+      },
+      {
+        id: 'focaccia-alta',
+        name: 'Focaccia',
+        refIngredientId: 'ing-acqua-focaccia',
+        ingredients: [
+          { id: 'ing-farina-focaccia', name: 'Farina', quantity: 1, unit: 'kg' },
+          { id: 'ing-acqua-focaccia', name: 'Acqua', quantity: 750, unit: 'ml' },
+          { id: 'ing-olio-focaccia', name: 'Olio', quantity: 50, unit: 'ml' },
+          { id: 'ing-sale-focaccia', name: 'Sale', quantity: 25, unit: 'g' },
+          { id: 'ing-lievito-focaccia', name: 'Lievito fresco', quantity: 5, unit: 'g' }
+        ]
+      }
+    ];
+  }
+
+  // ==================== PURE DOMAIN LOGIC ====================
+  function generateId(prefix) {
+    return (
+      prefix +
+      '-' +
+      Date.now().toString(36) +
+      '-' +
+      Math.random().toString(36).slice(2, 7)
+    );
+  }
+
+  /**
+   * Accetta numeri con virgola o punto decimale (es. "1,5", "1.5", " 600 ").
+   * Restituisce NaN se non valido o vuoto.
+   */
+  function parseLocaleNumber(raw) {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? raw : NaN;
+    }
+    if (typeof raw !== 'string') return NaN;
+    const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.');
+    if (!cleaned || !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(cleaned)) {
+      return NaN;
+    }
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function formatItalianNumber(num, maxDecimals) {
+    const decimals = typeof maxDecimals === 'number' ? maxDecimals : 2;
+    if (!Number.isFinite(num)) return '0';
+    const factor = Math.pow(10, decimals);
+    let rounded = Math.round((num + Number.EPSILON) * factor) / factor;
+    if (rounded === 0 && num > 0) {
+      // Per quantità piccolissime (es. < 0,005 g di lievito) evita di mostrare 0
+      rounded = Math.round((num + Number.EPSILON) * 1000) / 1000;
+    }
+    if (Object.is(rounded, -0)) rounded = 0;
+    return String(rounded).replace('.', ',');
+  }
+
+  function isVolumeUnit(unit) {
+    return unit === 'ml' || unit === 'l';
+  }
+
+  function getUnitFamily(unit) {
+    return isVolumeUnit(unit) ? ['ml', 'l'] : ['g', 'kg'];
+  }
+
+  /** Converte nella unità base della famiglia (g per peso, ml per volume). */
+  function toBaseUnit(quantity, unit) {
+    if (unit === 'kg' || unit === 'l') return quantity * 1000;
+    return quantity;
+  }
+
+  /**
+   * Formatta una quantità in unità base (g o ml) nell'unità più leggibile:
+   * >= 1000 g -> kg, < 1000 g -> g; >= 1000 ml -> l, < 1000 ml -> ml.
+   */
+  function formatReadableQuantity(baseQuantity, originalUnit) {
+    const volume = isVolumeUnit(originalUnit);
+    if (baseQuantity >= 1000) {
+      const scaled = baseQuantity / 1000;
+      const unitLabel = volume ? 'l' : 'kg';
+      return {
+        value: scaled,
+        unit: unitLabel,
+        formatted: formatItalianNumber(scaled, 2) + ' ' + unitLabel
+      };
+    }
+    const unitLabel = volume ? 'ml' : 'g';
+    return {
+      value: baseQuantity,
+      unit: unitLabel,
+      formatted: formatItalianNumber(baseQuantity, 2) + ' ' + unitLabel
+    };
+  }
+
+  function isFlourIngredient(name) {
+    if (!name) return false;
+    return /\b(farina|semola|manitoba|integrale|tipo\s*00?|tipo\s*1|tipo\s*2)\b/i.test(
+      name.trim()
+    );
+  }
+
+  /**
+   * Calcola la quantità totale di farina (in grammi/base) e le percentuali
+   * del panettiere (baker's percentage) per ciascun ingrediente.
+   */
+  function computeBakersPercentages(ingredients) {
+    let totalFlourBase = 0;
+    for (let i = 0; i < ingredients.length; i++) {
+      const ing = ingredients[i];
+      if (isFlourIngredient(ing.name) && Number.isFinite(ing.quantity) && ing.quantity > 0) {
+        totalFlourBase += toBaseUnit(ing.quantity, ing.unit);
+      }
+    }
+
+    const percentages = ingredients.map((ing) => {
+      if (totalFlourBase <= 0 || !Number.isFinite(ing.quantity) || ing.quantity <= 0) {
+        return null;
+      }
+      const baseQty = toBaseUnit(ing.quantity, ing.unit);
+      return (baseQty / totalFlourBase) * 100;
+    });
+
+    return { totalFlourBase, percentages };
+  }
+
+  /**
+   * Scala tutti gli ingredienti di un impasto in base alla quantità inserita
+   * per l'ingrediente di riferimento (con relativa unità di input).
+   */
+  function calculateDough(dough, inputQty, inputUnit) {
+    if (!dough || !Array.isArray(dough.ingredients) || dough.ingredients.length === 0) {
+      return { ok: false, error: 'Impasto non valido o privo di ingredienti.' };
+    }
+    if (!Number.isFinite(inputQty) || inputQty <= 0) {
+      return { ok: false, error: 'Inserisci una quantità maggiore di 0.' };
+    }
+
+    const refIng =
+      dough.ingredients.find((ing) => ing.id === dough.refIngredientId) ||
+      dough.ingredients[0];
+
+    const refSavedBase = toBaseUnit(refIng.quantity, refIng.unit);
+    if (!Number.isFinite(refSavedBase) || refSavedBase <= 0) {
+      return { ok: false, error: 'La quantità di riferimento salvata non è valida.' };
+    }
+
+    const effectiveUnit = inputUnit || refIng.unit;
+    const inputBase = toBaseUnit(inputQty, effectiveUnit);
+    const factor = inputBase / refSavedBase;
+
+    const { percentages } = computeBakersPercentages(dough.ingredients);
+
+    let totalWeightBase = 0;
+    const items = dough.ingredients.map((ing, idx) => {
+      const baseQty = toBaseUnit(ing.quantity, ing.unit);
+      const scaledBase = baseQty * factor;
+      totalWeightBase += scaledBase;
+      const readable = formatReadableQuantity(scaledBase, ing.unit);
+      return {
+        id: ing.id,
+        name: ing.name,
+        isReference: ing.id === refIng.id,
+        bakerPct: percentages[idx],
+        scaledBase: scaledBase,
+        value: readable.value,
+        unit: readable.unit,
+        formatted: readable.formatted
+      };
+    });
+
+    const totalReadable = formatReadableQuantity(totalWeightBase, 'g');
+
+    return {
+      ok: true,
+      factor: factor,
+      factorFormatted: formatItalianNumber(factor, 2),
+      refIngredient: refIng,
+      items: items,
+      totalWeightBase: totalWeightBase,
+      totalWeightFormatted: totalReadable.formatted
+    };
+  }
+
+  function validateDoughDraft(draft, existingDoughs, editingId) {
+    const trimmedName = (draft.name || '').trim();
+    if (!trimmedName) {
+      return { ok: false, error: "Inserisci il nome dell'impasto." };
+    }
+
+    const duplicate = existingDoughs.some(
+      (d) => d.id !== editingId && d.name.trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+    if (duplicate) {
+      return { ok: false, error: 'Esiste già un impasto con questo nome.' };
+    }
+
+    if (!Array.isArray(draft.ingredients) || draft.ingredients.length === 0) {
+      return { ok: false, error: 'Aggiungi almeno un ingrediente.' };
+    }
+
+    const normalizedIngredients = [];
+    for (let i = 0; i < draft.ingredients.length; i++) {
+      const row = draft.ingredients[i];
+      const ingName = (row.name || '').trim();
+      if (!ingName) {
+        return { ok: false, error: "Inserisci il nome per tutti gli ingredienti (riga " + (i + 1) + ').' };
+      }
+      const qty = parseLocaleNumber(row.rawQuantity !== undefined ? row.rawQuantity : row.quantity);
+      if (!Number.isFinite(qty) || qty <= 0) {
+        return {
+          ok: false,
+          error: 'Inserisci una quantità maggiore di 0 per "' + ingName + '".'
+        };
+      }
+      const unit = VALID_UNITS.indexOf(row.unit) !== -1 ? row.unit : 'g';
+      normalizedIngredients.push({
+        id: row.id || generateId('ing'),
+        name: ingName,
+        quantity: qty,
+        unit: unit
+      });
+    }
+
+    const hasRef = normalizedIngredients.some((ing) => ing.id === draft.refIngredientId);
+    const refIngredientId = hasRef ? draft.refIngredientId : normalizedIngredients[0].id;
+
+    return {
+      ok: true,
+      dough: {
+        id: editingId || generateId('dough'),
+        name: trimmedName,
+        refIngredientId: refIngredientId,
+        ingredients: normalizedIngredients
+      }
+    };
+  }
+
+  function sanitizeImportedPayload(parsed) {
+    const rawList = Array.isArray(parsed)
+      ? parsed
+      : parsed && Array.isArray(parsed.doughs)
+      ? parsed.doughs
+      : null;
+
+    if (!rawList) {
+      return { ok: false, error: 'Formato JSON non valido: atteso un elenco di impasti.' };
+    }
+
+    const validDoughs = [];
+    for (let i = 0; i < rawList.length; i++) {
+      const item = rawList[i];
+      if (!item || typeof item !== 'object') continue;
+      const res = validateDoughDraft(
+        {
+          name: item.name,
+          refIngredientId: item.refIngredientId,
+          ingredients: Array.isArray(item.ingredients) ? item.ingredients : []
+        },
+        validDoughs,
+        null
+      );
+      if (res.ok) {
+        if (item.id && typeof item.id === 'string') {
+          res.dough.id = item.id;
+        }
+        validDoughs.push(res.dough);
+      }
+    }
+
+    if (validDoughs.length === 0) {
+      return { ok: false, error: 'Nessun impasto valido trovato nel file JSON.' };
+    }
+
+    return { ok: true, doughs: validDoughs };
+  }
+
+  function makeUniqueDoughName(baseName, existingDoughs) {
+    const clean = baseName.trim();
+    const exists = (candidate) =>
+      existingDoughs.some((d) => d.name.trim().toLowerCase() === candidate.toLowerCase());
+    if (!exists(clean)) return clean;
+    let counter = 2;
+    while (exists(clean + ' (' + counter + ')')) {
+      counter++;
+    }
+    return clean + ' (' + counter + ')';
+  }
+
+  // ==================== PDF EXPORT & IMPORT (VANILLA JS PDF 1.4) ====================
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  const WINANSI_EXTRA = {
+    0x20ac: 0x80, // €
+    0x2018: 0x91, // ‘
+    0x2019: 0x92, // ’
+    0x201c: 0x93, // “
+    0x201d: 0x94, // ”
+    0x2022: 0x95, // •
+    0x2013: 0x96, // –
+    0x2014: 0x97  // —
+  };
+
+  function pdfLiteral(text) {
+    const str = String(text == null ? '' : text);
+    let out = '(';
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code === 0x28 || code === 0x29 || code === 0x5c) {
+        out += '\\' + str[i];
+      } else if (code >= 0x20 && code <= 0x7e) {
+        out += str[i];
+      } else if (code >= 0xa0 && code <= 0xff) {
+        out += '\\' + code.toString(8).padStart(3, '0');
+      } else if (WINANSI_EXTRA[code]) {
+        out += '\\' + WINANSI_EXTRA[code].toString(8).padStart(3, '0');
+      } else if (code === 0x2605) {
+        out += '*';
+      } else {
+        out += '?';
+      }
+    }
+    out += ')';
+    return out;
+  }
+
+  function approxTextWidth(text, fontSize, isBold) {
+    let units = 0;
+    const str = String(text || '');
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if ('ilI.,!|:;\' '.indexOf(ch) !== -1) units += 0.28;
+      else if ('ftjr()[]'.indexOf(ch) !== -1) units += 0.36;
+      else if ('MWm%@#&'.indexOf(ch) !== -1) units += 0.85;
+      else if (ch >= 'A' && ch <= 'Z') units += 0.68;
+      else if (ch >= '0' && ch <= '9') units += 0.56;
+      else units += 0.54;
+    }
+    return units * fontSize * (isBold ? 1.05 : 1.0);
+  }
+
+  function truncateForWidth(text, maxWidth, fontSize, isBold) {
+    const str = String(text || '');
+    if (approxTextWidth(str, fontSize, isBold) <= maxWidth) return str;
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (approxTextWidth(str.slice(0, mid) + '...', fontSize, isBold) <= maxWidth) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return str.slice(0, Math.max(1, lo)) + '...';
+  }
+
+  function pdfRoundedRectPath(x, y, w, h, r) {
+    const k = 0.5522847 * r;
+    return [
+      (x + r).toFixed(2) + ' ' + y.toFixed(2) + ' m',
+      (x + w - r).toFixed(2) + ' ' + y.toFixed(2) + ' l',
+      (x + w - r + k).toFixed(2) + ' ' + y.toFixed(2) + ' ' + (x + w).toFixed(2) + ' ' + (y + r - k).toFixed(2) + ' ' + (x + w).toFixed(2) + ' ' + (y + r).toFixed(2) + ' c',
+      (x + w).toFixed(2) + ' ' + (y + h - r).toFixed(2) + ' l',
+      (x + w).toFixed(2) + ' ' + (y + h - r + k).toFixed(2) + ' ' + (x + w - r + k).toFixed(2) + ' ' + (y + h).toFixed(2) + ' ' + (x + w - r).toFixed(2) + ' ' + (y + h).toFixed(2) + ' c',
+      (x + r).toFixed(2) + ' ' + (y + h).toFixed(2) + ' l',
+      (x + r - k).toFixed(2) + ' ' + (y + h).toFixed(2) + ' ' + x.toFixed(2) + ' ' + (y + h - r + k).toFixed(2) + ' ' + x.toFixed(2) + ' ' + (y + h - r).toFixed(2) + ' c',
+      x.toFixed(2) + ' ' + (y + r).toFixed(2) + ' l',
+      x.toFixed(2) + ' ' + (y + r - k).toFixed(2) + ' ' + (x + r - k).toFixed(2) + ' ' + y.toFixed(2) + ' ' + (x + r).toFixed(2) + ' ' + y.toFixed(2) + ' c'
+    ].join('\n');
+  }
+
+  function pdfCirclePath(cx, cy, r) {
+    const k = 0.5522847 * r;
+    return [
+      (cx + r).toFixed(2) + ' ' + cy.toFixed(2) + ' m',
+      (cx + r).toFixed(2) + ' ' + (cy + k).toFixed(2) + ' ' + (cx + k).toFixed(2) + ' ' + (cy + r).toFixed(2) + ' ' + cx.toFixed(2) + ' ' + (cy + r).toFixed(2) + ' c',
+      (cx - k).toFixed(2) + ' ' + (cy + r).toFixed(2) + ' ' + (cx - r).toFixed(2) + ' ' + (cy + k).toFixed(2) + ' ' + (cx - r).toFixed(2) + ' ' + cy.toFixed(2) + ' c',
+      (cx - r).toFixed(2) + ' ' + (cy - k).toFixed(2) + ' ' + (cx - k).toFixed(2) + ' ' + (cy - r).toFixed(2) + ' ' + cx.toFixed(2) + ' ' + (cy - r).toFixed(2) + ' c',
+      (cx + k).toFixed(2) + ' ' + (cy - r).toFixed(2) + ' ' + (cx + r).toFixed(2) + ' ' + (cy - k).toFixed(2) + ' ' + (cx + r).toFixed(2) + ' ' + cy.toFixed(2) + ' c'
+    ].join('\n');
+  }
+
+  function drawPdfText(cmds, x, y, text, fontSize, isBold, rgb) {
+    cmds.push('BT');
+    cmds.push((isBold ? '/F2 ' : '/F1 ') + fontSize.toFixed(1) + ' Tf');
+    cmds.push(rgb + ' rg');
+    cmds.push('1 0 0 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Tm');
+    cmds.push(pdfLiteral(text) + ' Tj');
+    cmds.push('ET');
+  }
+
+  function drawPdfLogoEmblem(cmds, cx, cy, r) {
+    // Crosta esterna dorata (#E09F48)
+    cmds.push('0.878 0.624 0.282 rg');
+    cmds.push(pdfCirclePath(cx, cy, r) + '\nf');
+    // Quadrante mozzarella (#FFF5E0)
+    cmds.push('1.000 0.961 0.878 rg');
+    cmds.push(pdfCirclePath(cx, cy, r * 0.80) + '\nf');
+    // Spicchio evidenziato 12->2 (#FFD66B)
+    const rSlice = r * 0.80;
+    const x2 = cx + rSlice * Math.cos(Math.PI / 6);
+    const y2 = cy + rSlice * Math.sin(Math.PI / 6);
+    cmds.push('1.000 0.839 0.420 rg');
+    cmds.push(
+      cx.toFixed(2) + ' ' + cy.toFixed(2) + ' m\n' +
+      cx.toFixed(2) + ' ' + (cy + rSlice).toFixed(2) + ' l\n' +
+      x2.toFixed(2) + ' ' + y2.toFixed(2) + ' l\nh\nf'
+    );
+    // Salame sullo spicchio (#B0241C)
+    cmds.push('0.690 0.141 0.110 rg');
+    cmds.push(pdfCirclePath(cx + r * 0.24, cy + r * 0.42, r * 0.11) + '\nf');
+    // Lancette orologio (#261C18)
+    cmds.push('0.149 0.110 0.094 RG');
+    cmds.push((r * 0.12).toFixed(2) + ' w 1 J');
+    cmds.push(
+      cx.toFixed(2) + ' ' + cy.toFixed(2) + ' m\n' +
+      (cx - r * 0.40).toFixed(2) + ' ' + (cy + r * 0.23).toFixed(2) + ' l\nS'
+    );
+    cmds.push(
+      cx.toFixed(2) + ' ' + cy.toFixed(2) + ' m\n' +
+      (cx + r * 0.48).toFixed(2) + ' ' + (cy - r * 0.28).toFixed(2) + ' l\nS'
+    );
+  }
+
+  /**
+   * Genera un file PDF 1.4 minimal e stilizzato come l'app Time Out Impasti,
+   * incorporando in modo invisibile il payload JSON codificato in Base64.
+   */
+  function buildDoughsPdfBytes(doughs, nowDate) {
+    const PAGE_W = 595.28;
+    const PAGE_H = 841.89;
+    const MARGIN_X = 38;
+    const CONTENT_W = PAGE_W - MARGIN_X * 2;
+    const BOTTOM_LIMIT = 54;
+
+    const dateObj = nowDate instanceof Date ? nowDate : new Date();
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(dateObj.getFullYear());
+    const dateLabel = dd + '/' + mm + '/' + yyyy;
+
+    const ACCENT = '0.737 0.184 0.141';      // #bc2f24
+    const ACCENT_SOFT = '0.976 0.910 0.902'; // #f9e8e6
+    const BG_SUBTLE = '0.965 0.953 0.937';   // #f6f3ef
+    const BG_ALT = '0.941 0.922 0.894';      // #f0ebe4
+    const BORDER = '0.890 0.859 0.824';      // #e3dbd2
+    const TEXT = '0.110 0.094 0.086';        // #1c1816
+    const MUTED = '0.420 0.380 0.357';       // #6b615b
+    const WHITE = '1 1 1';
+    const SOFT_CREAM = '0.980 0.859 0.839';
+
+    const pages = [];
+    let cmds = [];
+    let cursorY = 0;
+
+    function startPage(isFirst) {
+      cmds = [];
+      if (isFirst) {
+        // Banner superiore completo stile app
+        cmds.push(ACCENT + ' rg');
+        cmds.push('0 ' + (PAGE_H - 76).toFixed(2) + ' ' + PAGE_W.toFixed(2) + ' 76 re f');
+        drawPdfLogoEmblem(cmds, MARGIN_X + 18, PAGE_H - 38, 17);
+        drawPdfText(cmds, MARGIN_X + 46, PAGE_H - 34, 'Time Out Impasti', 17, true, WHITE);
+        drawPdfText(cmds, MARGIN_X + 46, PAGE_H - 50, 'Ricettario impasti pizzeria • Backup ufficiale', 9.5, false, SOFT_CREAM);
+        const dateTxt = 'Esportato il ' + dateLabel;
+        const dw = approxTextWidth(dateTxt, 9, false);
+        drawPdfText(cmds, PAGE_W - MARGIN_X - dw, PAGE_H - 36, dateTxt, 9, false, SOFT_CREAM);
+        cursorY = PAGE_H - 96;
+      } else {
+        cmds.push(ACCENT + ' rg');
+        cmds.push('0 ' + (PAGE_H - 42).toFixed(2) + ' ' + PAGE_W.toFixed(2) + ' 42 re f');
+        drawPdfText(cmds, MARGIN_X, PAGE_H - 26, 'Time Out Impasti (continua)', 12, true, WHITE);
+        cursorY = PAGE_H - 62;
+      }
+    }
+
+    startPage(true);
+
+    if (!doughs || doughs.length === 0) {
+      drawPdfText(cmds, MARGIN_X, cursorY - 20, 'Nessun impasto salvato al momento dell\'esportazione.', 11, false, MUTED);
+    } else {
+      doughs.forEach((dough) => {
+        const ings = Array.isArray(dough.ingredients) ? dough.ingredients : [];
+        const headerH = 54;
+        const thH = 20;
+        const rowH = 23;
+        const footerH = 26;
+        const cardH = headerH + thH + Math.max(1, ings.length) * rowH + footerH;
+
+        if (cursorY - cardH < BOTTOM_LIMIT) {
+          pages.push(cmds);
+          startPage(false);
+        }
+
+        const cardBottom = cursorY - cardH;
+        const cardTop = cursorY;
+
+        // Sfondo card bianco con bordo arrotondato stile app
+        cmds.push(WHITE + ' rg');
+        cmds.push(BORDER + ' RG 1 w');
+        cmds.push(pdfRoundedRectPath(MARGIN_X, cardBottom, CONTENT_W, cardH, 8) + '\nB');
+
+        // Header card: Nome impasto + chip riferimento + idratazione
+        const refIng = ings.find((i) => i.id === dough.refIngredientId) || ings[0];
+        const { totalFlourBase, percentages } = computeBakersPercentages(ings);
+
+        drawPdfText(
+          cmds,
+          MARGIN_X + 14,
+          cardTop - 21,
+          truncateForWidth(dough.name, CONTENT_W - 28, 13.5, true),
+          13.5,
+          true,
+          TEXT
+        );
+
+        const refLabel = refIng
+          ? 'Rif: ' + refIng.name + ' (' + formatItalianNumber(refIng.quantity, 2) + ' ' + refIng.unit + ')'
+          : 'Rif: —';
+        const refChipW = Math.min(CONTENT_W - 140, approxTextWidth(refLabel, 8.5, true) + 16);
+        const chipY = cardTop - 44;
+        cmds.push(ACCENT_SOFT + ' rg ' + ACCENT + ' RG 0.7 w');
+        cmds.push(pdfRoundedRectPath(MARGIN_X + 14, chipY, refChipW, 17, 8.5) + '\nB');
+        drawPdfText(
+          cmds,
+          MARGIN_X + 22,
+          chipY + 5,
+          truncateForWidth(refLabel, refChipW - 16, 8.5, true),
+          8.5,
+          true,
+          ACCENT
+        );
+
+        if (totalFlourBase > 0) {
+          const waterIdx = ings.findIndex((i) => /acqua/i.test(i.name));
+          if (waterIdx !== -1 && percentages[waterIdx] !== null) {
+            const hydroLabel = 'Idratazione ' + formatItalianNumber(percentages[waterIdx], 1) + '%';
+            drawPdfText(cmds, MARGIN_X + 14 + refChipW + 10, chipY + 5, hydroLabel, 8.5, true, MUTED);
+          }
+        }
+
+        // Fascia intestazione tabella (#f6f3ef)
+        const thBottom = cardTop - headerH - thH;
+        cmds.push(BG_SUBTLE + ' rg');
+        cmds.push((MARGIN_X + 1).toFixed(2) + ' ' + thBottom.toFixed(2) + ' ' + (CONTENT_W - 2).toFixed(2) + ' ' + thH.toFixed(2) + ' re f');
+        drawPdfText(cmds, MARGIN_X + 14, thBottom + 6.5, 'INGREDIENTE', 7.5, true, MUTED);
+        const pctColX = MARGIN_X + CONTENT_W - 115;
+        const qtyColX = MARGIN_X + CONTENT_W - 14;
+        const pctHeadW = approxTextWidth('% FARINA', 7.5, true);
+        const qtyHeadW = approxTextWidth('QUANTITÀ', 7.5, true);
+        drawPdfText(cmds, pctColX - pctHeadW, thBottom + 6.5, '% FARINA', 7.5, true, MUTED);
+        drawPdfText(cmds, qtyColX - qtyHeadW, thBottom + 6.5, 'QUANTITÀ', 7.5, true, MUTED);
+
+        // Righe ingredienti
+        let totalBase = 0;
+        ings.forEach((ing, idx) => {
+          const rTop = thBottom - idx * rowH;
+          const rBottom = rTop - rowH;
+          const isRef = refIng && ing.id === refIng.id;
+          totalBase += toBaseUnit(ing.quantity, ing.unit);
+
+          if (isRef) {
+            cmds.push(ACCENT_SOFT + ' rg');
+            cmds.push((MARGIN_X + 1).toFixed(2) + ' ' + rBottom.toFixed(2) + ' ' + (CONTENT_W - 2).toFixed(2) + ' ' + rowH.toFixed(2) + ' re f');
+            // Barra laterale accento sulla riga riferimento
+            cmds.push(ACCENT + ' rg');
+            cmds.push((MARGIN_X + 1).toFixed(2) + ' ' + rBottom.toFixed(2) + ' 3 ' + rowH.toFixed(2) + ' re f');
+          }
+
+          if (idx > 0) {
+            cmds.push(BORDER + ' RG 0.5 w');
+            cmds.push((MARGIN_X + 12).toFixed(2) + ' ' + rTop.toFixed(2) + ' m ' + (MARGIN_X + CONTENT_W - 12).toFixed(2) + ' ' + rTop.toFixed(2) + ' l S');
+          }
+
+          const nameText = truncateForWidth(ing.name, CONTENT_W - 195, 9.8, isRef);
+          drawPdfText(cmds, MARGIN_X + 14, rBottom + 8, nameText, 9.8, isRef, TEXT);
+
+          if (isRef) {
+            const nameW = approxTextWidth(nameText, 9.8, true);
+            const pillX = MARGIN_X + 14 + nameW + 7;
+            cmds.push(ACCENT + ' rg');
+            cmds.push(pdfRoundedRectPath(pillX, rBottom + 6.5, 25, 11.5, 5.5) + '\nf');
+            drawPdfText(cmds, pillX + 5.5, rBottom + 9.5, 'RIF', 6.8, true, WHITE);
+          }
+
+          const pctVal = percentages[idx] !== null ? formatItalianNumber(percentages[idx], 1) + '%' : '—';
+          const pctW = approxTextWidth(pctVal, 9, false);
+          drawPdfText(cmds, pctColX - pctW, rBottom + 8, pctVal, 9, false, MUTED);
+
+          const qtyVal = formatItalianNumber(ing.quantity, 2) + ' ' + ing.unit;
+          const qtyW = approxTextWidth(qtyVal, 9.8, true);
+          drawPdfText(cmds, qtyColX - qtyW, rBottom + 8, qtyVal, 9.8, true, isRef ? ACCENT : TEXT);
+        });
+
+        // Footer card (#f0ebe4): peso totale ricetta base
+        const footTop = cardBottom + footerH;
+        cmds.push(BG_ALT + ' rg');
+        cmds.push((MARGIN_X + 1).toFixed(2) + ' ' + (cardBottom + 1).toFixed(2) + ' ' + (CONTENT_W - 2).toFixed(2) + ' ' + (footerH - 1).toFixed(2) + ' re f');
+        cmds.push(BORDER + ' RG 0.6 w');
+        cmds.push((MARGIN_X + 1).toFixed(2) + ' ' + footTop.toFixed(2) + ' m ' + (MARGIN_X + CONTENT_W - 1).toFixed(2) + ' ' + footTop.toFixed(2) + ' l S');
+        drawPdfText(cmds, MARGIN_X + 14, cardBottom + 9, 'Peso totale ricetta base', 8.8, true, MUTED);
+        const totLabel = formatReadableQuantity(totalBase, 'g').formatted;
+        const totW = approxTextWidth(totLabel, 9.5, true);
+        drawPdfText(cmds, qtyColX - totW, cardBottom + 9, totLabel, 9.5, true, ACCENT);
+
+        cursorY = cardBottom - 14;
+      });
+    }
+
+    pages.push(cmds);
+
+    // Aggiungi footer di pagina a tutte le pagine
+    const totalPages = pages.length;
+    pages.forEach((pageCmds, i) => {
+      drawPdfText(
+        pageCmds,
+        MARGIN_X,
+        24,
+        'Time Out Impasti • Importa questo PDF nell\'app per ripristinare le ricette',
+        8,
+        false,
+        MUTED
+      );
+      const pgLabel = 'Pagina ' + (i + 1) + ' di ' + totalPages;
+      const pgW = approxTextWidth(pgLabel, 8, false);
+      drawPdfText(pageCmds, PAGE_W - MARGIN_X - pgW, 24, pgLabel, 8, false, MUTED);
+    });
+
+    // Payload nascosto JSON -> UTF-8 -> Base64
+    const hiddenPayload = {
+      app: 'Time Out Impasti',
+      version: 1,
+      exportedAt: dateObj.toISOString(),
+      doughs: doughs
+    };
+    const b64Payload = utf8ToBase64(JSON.stringify(hiddenPayload));
+
+    // Assembla oggetti PDF 1.4 con offset esatti in byte (Uint8Array)
+    const enc = new TextEncoder();
+    const chunks = [];
+    let bytePos = 0;
+
+    function pushBytes(arr) {
+      chunks.push(arr);
+      bytePos += arr.length;
+    }
+
+    function pushAscii(str) {
+      pushBytes(enc.encode(str));
+    }
+
+    // Header PDF + commento binario standard + commento backup nascosto
+    pushAscii('%PDF-1.4\n');
+    pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+    pushAscii('%TIMEOUT_DATA_V1:' + b64Payload + ':END\n');
+
+    const offsets = [0]; // index 0 unused
+
+    function writeObj(objNum, bodyAscii) {
+      offsets[objNum] = bytePos;
+      pushAscii(objNum + ' 0 obj\n' + bodyAscii + '\nendobj\n');
+    }
+
+    const firstPageObj = 6;
+    const pageRefs = [];
+    for (let i = 0; i < pages.length; i++) {
+      pageRefs.push((firstPageObj + i * 2) + ' 0 R');
+    }
+
+    writeObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    writeObj(2, '<< /Type /Pages /Kids [ ' + pageRefs.join(' ') + ' ] /Count ' + pages.length + ' >>');
+    writeObj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    writeObj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+    const creationPdfDate =
+      'D:' +
+      dateObj.getUTCFullYear() +
+      String(dateObj.getUTCMonth() + 1).padStart(2, '0') +
+      String(dateObj.getUTCDate()).padStart(2, '0') +
+      String(dateObj.getUTCHours()).padStart(2, '0') +
+      String(dateObj.getUTCMinutes()).padStart(2, '0') +
+      String(dateObj.getUTCSeconds()).padStart(2, '0') +
+      'Z';
+
+    writeObj(
+      5,
+      '<< /Title ' + pdfLiteral('Time Out Impasti - Ricettario') +
+      ' /Author ' + pdfLiteral('Pizzeria Time Out') +
+      ' /Creator ' + pdfLiteral('Time Out Impasti PWA') +
+      ' /CreationDate (' + creationPdfDate + ')' +
+      ' /TimeOutData (' + b64Payload + ')' +
+      ' >>'
+    );
+
+    for (let i = 0; i < pages.length; i++) {
+      const pageObjId = firstPageObj + i * 2;
+      const contentObjId = pageObjId + 1;
+      const streamText = pages[i].join('\n');
+      const streamBytes = enc.encode(streamText);
+
+      writeObj(
+        pageObjId,
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PAGE_W.toFixed(2) + ' ' + PAGE_H.toFixed(2) + '] ' +
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + contentObjId + ' 0 R >>'
+      );
+
+      offsets[contentObjId] = bytePos;
+      pushAscii(contentObjId + ' 0 obj\n<< /Length ' + streamBytes.length + ' >>\nstream\n');
+      pushBytes(streamBytes);
+      pushAscii('\nendstream\nendobj\n');
+    }
+
+    const totalObjs = offsets.length;
+    const xrefStart = bytePos;
+    pushAscii('xref\n0 ' + totalObjs + '\n');
+    pushAscii('0000000000 65535 f \n');
+    for (let i = 1; i < totalObjs; i++) {
+      pushAscii(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushAscii(
+      'trailer\n<< /Size ' + totalObjs + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' +
+      xrefStart + '\n%%EOF\n'
+    );
+
+    const result = new Uint8Array(bytePos);
+    let writeAt = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      result.set(chunks[i], writeAt);
+      writeAt += chunks[i].length;
+    }
+    return result;
+  }
+
+  /**
+   * Estrae e valida gli impasti nascosti all'interno di un PDF esportato da Time Out Impasti.
+   */
+  function extractDoughsFromPdfBytes(pdfBytes) {
+    if (!pdfBytes || pdfBytes.length < 16) {
+      return { ok: false, error: 'File PDF non valido o vuoto.' };
+    }
+
+    const bytes = pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes);
+    // Verifica firma %PDF-
+    const head = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
+    if (head !== '%PDF-') {
+      return { ok: false, error: 'Seleziona un file PDF valido.' };
+    }
+
+    let rawAscii = '';
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      rawAscii += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+
+    const match =
+      rawAscii.match(/\/TimeOutData\s*\(([A-Za-z0-9+/=]+)\)/) ||
+      rawAscii.match(/%TIMEOUT_DATA_V1:([A-Za-z0-9+/=]+):END/);
+
+    if (!match || !match[1]) {
+      return {
+        ok: false,
+        error: 'Questo PDF non contiene dati salvati di Time Out Impasti.'
+      };
+    }
+
+    let parsed;
+    try {
+      const jsonStr = base64ToUtf8(match[1]);
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      return {
+        ok: false,
+        error: 'I dati nascosti nel PDF risultano danneggiati o non leggibili.'
+      };
+    }
+
+    return sanitizeImportedPayload(parsed);
+  }
+
+  // ==================== BROWSER UI CONTROLLER ====================
+  function initApp() {
+    const state = {
+      doughs: [],
+      activeView: 'list',
+      editingId: null,
+      editDraft: null,
+      wizardMode: false,
+      wizardStep: 1,
+      calcDoughId: null,
+      calcInputUnit: 'ml',
+      toastTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const views = {
+      list: $('view-list'),
+      edit: $('view-edit'),
+      calc: $('view-calc')
+    };
+
+    // ---------- Persistence ----------
+    function loadDoughs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+        if (!localStorage.getItem(STORAGE_INIT_KEY)) {
+          const defaults = createDefaultDoughs();
+          saveDoughs(defaults);
+          localStorage.setItem(STORAGE_INIT_KEY, '1');
+          return defaults;
+        }
+      } catch (e) {
+        console.error('Errore lettura localStorage:', e);
+      }
+      return [];
+    }
+
+    function saveDoughs(doughs) {
+      state.doughs = doughs;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(doughs));
+        localStorage.setItem(STORAGE_INIT_KEY, '1');
+      } catch (e) {
+        showToast('Errore nel salvataggio locale');
+      }
+    }
+
+    // ---------- Navigation ----------
+    function switchView(name) {
+      state.activeView = name;
+      Object.keys(views).forEach((key) => {
+        const el = views[key];
+        const active = key === name;
+        el.hidden = !active;
+        el.classList.toggle('is-active', active);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showToast(msg) {
+      const toast = $('app-toast');
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        toast.hidden = true;
+      }, 2600);
+    }
+
+    function openModal(title, message, actions) {
+      const backdrop = $('app-modal');
+      $('modal-title').textContent = title;
+      $('modal-message').textContent = message;
+      const container = $('modal-actions');
+      container.innerHTML = '';
+      actions.forEach((act) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-block ' + (act.className || 'btn-secondary');
+        btn.textContent = act.label;
+        btn.addEventListener('click', () => {
+          backdrop.hidden = true;
+          if (act.onClick) act.onClick();
+        });
+        container.appendChild(btn);
+      });
+      backdrop.hidden = false;
+    }
+
+    // ---------- Screen 1: Lista Impasti ----------
+    function renderList() {
+      const listEl = $('dough-list');
+      const emptyEl = $('empty-state');
+      listEl.innerHTML = '';
+
+      if (state.doughs.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+      emptyEl.hidden = true;
+
+      state.doughs.forEach((dough) => {
+        const card = document.createElement('article');
+        card.className = 'dough-card';
+        card.setAttribute('role', 'listitem');
+
+        const refIng =
+          dough.ingredients.find((ing) => ing.id === dough.refIngredientId) ||
+          dough.ingredients[0];
+        const { totalFlourBase } = computeBakersPercentages(dough.ingredients);
+        let hydrationText = '';
+        if (totalFlourBase > 0) {
+          const waterIng = dough.ingredients.find((ing) => /acqua/i.test(ing.name));
+          if (waterIng) {
+            const pct = (toBaseUnit(waterIng.quantity, waterIng.unit) / totalFlourBase) * 100;
+            hydrationText = ' • Idratazione ' + formatItalianNumber(pct, 1) + '%';
+          }
+        }
+
+        const top = document.createElement('div');
+        top.className = 'dough-card-top';
+
+        const info = document.createElement('div');
+        const title = document.createElement('h2');
+        title.className = 'dough-name';
+        title.textContent = dough.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'dough-meta';
+
+        const refChip = document.createElement('span');
+        refChip.className = 'ref-highlight-chip';
+        refChip.textContent =
+          '★ Rif: ' +
+          (refIng
+            ? refIng.name + ' (' + formatItalianNumber(refIng.quantity, 2) + ' ' + refIng.unit + ')'
+            : '—');
+        meta.appendChild(refChip);
+
+        if (hydrationText) {
+          const hydroSpan = document.createElement('span');
+          hydroSpan.className = 'hydration-chip';
+          hydroSpan.textContent = hydrationText.replace(/^ • /, '');
+          meta.appendChild(hydroSpan);
+        }
+
+        info.appendChild(title);
+        info.appendChild(meta);
+        top.appendChild(info);
+
+        const preview = document.createElement('p');
+        preview.className = 'dough-preview';
+        preview.textContent = dough.ingredients
+          .map((ing) => ing.name + ' ' + formatItalianNumber(ing.quantity, 2) + ' ' + ing.unit)
+          .join(' • ');
+
+        const actions = document.createElement('div');
+        actions.className = 'dough-card-actions';
+
+        const calcBtn = document.createElement('button');
+        calcBtn.type = 'button';
+        calcBtn.className = 'btn btn-primary';
+        calcBtn.textContent = 'Calcola';
+        calcBtn.addEventListener('click', () => openCalcView(dough.id));
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-secondary';
+        editBtn.textContent = 'Modifica';
+        editBtn.addEventListener('click', () => openEditView(dough.id));
+
+        actions.appendChild(calcBtn);
+        actions.appendChild(editBtn);
+
+        card.appendChild(top);
+        card.appendChild(preview);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    // ---------- Screen 2: Modifica / Nuovo Impasto (con Wizard progressivo) ----------
+    function renderWizardSummary() {
+      const card = $('wizard-summary-card');
+      const result = validateDoughDraft(state.editDraft, state.doughs, state.editingId);
+      if (!result.ok) return;
+
+      const dough = result.dough;
+      const refIng =
+        dough.ingredients.find((i) => i.id === dough.refIngredientId) ||
+        dough.ingredients[0];
+      const { totalFlourBase, percentages } = computeBakersPercentages(dough.ingredients);
+
+      card.innerHTML = '';
+
+      const header = document.createElement('div');
+      const title = document.createElement('h2');
+      title.className = 'wizard-summary-name';
+      title.textContent = dough.name;
+      header.appendChild(title);
+
+      const meta = document.createElement('div');
+      meta.className = 'dough-meta';
+      const refChip = document.createElement('span');
+      refChip.className = 'ref-highlight-chip';
+      refChip.textContent =
+        '★ Base calcolo: ' +
+        refIng.name +
+        ' (' +
+        formatItalianNumber(refIng.quantity, 2) +
+        ' ' +
+        refIng.unit +
+        ')';
+      meta.appendChild(refChip);
+
+      if (totalFlourBase > 0) {
+        const waterIdx = dough.ingredients.findIndex((i) => /acqua/i.test(i.name));
+        if (waterIdx !== -1 && percentages[waterIdx] !== null) {
+          const hydro = document.createElement('span');
+          hydro.className = 'hydration-chip';
+          hydro.textContent = 'Idratazione ' + formatItalianNumber(percentages[waterIdx], 1) + '%';
+          meta.appendChild(hydro);
+        }
+      }
+      header.appendChild(meta);
+      card.appendChild(header);
+
+      const ul = document.createElement('ul');
+      ul.className = 'results-list';
+      let totalBase = 0;
+
+      dough.ingredients.forEach((ing, idx) => {
+        const isRef = ing.id === refIng.id;
+        totalBase += toBaseUnit(ing.quantity, ing.unit);
+
+        const li = document.createElement('li');
+        li.className = 'result-item' + (isRef ? ' is-ref' : '');
+
+        const left = document.createElement('div');
+        left.className = 'result-name-col';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'result-name';
+        nameSpan.textContent = ing.name;
+        if (isRef) {
+          const badge = document.createElement('span');
+          badge.className = 'result-ref-pill';
+          badge.textContent = '★ Rif.';
+          nameSpan.appendChild(badge);
+        }
+        left.appendChild(nameSpan);
+
+        if (percentages[idx] !== null) {
+          const pctSpan = document.createElement('span');
+          pctSpan.className = 'result-sub';
+          pctSpan.textContent = formatItalianNumber(percentages[idx], 1) + '% su farina';
+          left.appendChild(pctSpan);
+        }
+
+        const right = document.createElement('strong');
+        right.className = 'result-qty';
+        right.textContent = formatItalianNumber(ing.quantity, 2) + ' ' + ing.unit;
+
+        li.appendChild(left);
+        li.appendChild(right);
+        ul.appendChild(li);
+      });
+
+      card.appendChild(ul);
+
+      const totalRow = document.createElement('div');
+      totalRow.className = 'total-weight-row';
+      const totalLabel = document.createElement('span');
+      totalLabel.className = 'total-label';
+      totalLabel.textContent = 'Peso totale ricetta base';
+      const totalVal = document.createElement('strong');
+      totalVal.className = 'total-value';
+      totalVal.textContent = formatReadableQuantity(totalBase, 'g').formatted;
+      totalRow.appendChild(totalLabel);
+      totalRow.appendChild(totalVal);
+      card.appendChild(totalRow);
+    }
+
+    function renderEditStepUi() {
+      const stepper = $('edit-stepper');
+      const stepName = $('edit-step-name');
+      const stepIng = $('edit-step-ingredients');
+      const stepSum = $('edit-step-summary');
+      const topBtn = $('btn-edit-save-top');
+      const bottomBtn = $('btn-edit-save-bottom');
+      $('edit-error-banner').hidden = true;
+
+      if (!state.wizardMode) {
+        stepper.hidden = true;
+        stepName.hidden = false;
+        stepIng.hidden = false;
+        stepSum.hidden = true;
+        $('edit-title').textContent = 'Modifica impasto';
+        topBtn.textContent = 'Salva';
+        bottomBtn.textContent = 'Salva impasto';
+        return;
+      }
+
+      stepper.hidden = false;
+      const pills = stepper.querySelectorAll('.step-pill');
+      pills.forEach((pill) => {
+        const s = Number(pill.getAttribute('data-step'));
+        pill.classList.toggle('is-active', s === state.wizardStep);
+        pill.classList.toggle('is-done', s < state.wizardStep);
+      });
+
+      stepName.hidden = state.wizardStep !== 1;
+      stepIng.hidden = state.wizardStep !== 2;
+      stepSum.hidden = state.wizardStep !== 3;
+
+      if (state.wizardStep === 1) {
+        $('edit-title').textContent = 'Nuovo impasto (1/3)';
+        topBtn.textContent = 'Avanti';
+        bottomBtn.textContent = 'Avanti →';
+        setTimeout(() => $('dough-name-input').focus(), 60);
+      } else if (state.wizardStep === 2) {
+        $('edit-title').textContent = 'Ingredienti (2/3)';
+        topBtn.textContent = 'Avanti';
+        bottomBtn.textContent = 'Avanti →';
+      } else {
+        $('edit-title').textContent = 'Riepilogo (3/3)';
+        topBtn.textContent = 'Salva';
+        bottomBtn.textContent = 'Salva impasto';
+        renderWizardSummary();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openEditView(doughId) {
+      $('edit-error-banner').hidden = true;
+      if (doughId) {
+        const existing = state.doughs.find((d) => d.id === doughId);
+        if (!existing) return;
+        state.editingId = existing.id;
+        state.wizardMode = false;
+        state.wizardStep = 0;
+        state.editDraft = {
+          name: existing.name,
+          refIngredientId: existing.refIngredientId,
+          ingredients: existing.ingredients.map((ing) => ({
+            id: ing.id,
+            name: ing.name,
+            rawQuantity: formatItalianNumber(ing.quantity, 2),
+            unit: ing.unit
+          }))
+        };
+        $('delete-dough-wrap').hidden = false;
+      } else {
+        const acquaId = generateId('ing');
+        state.editingId = null;
+        state.wizardMode = true;
+        state.wizardStep = 1;
+        state.editDraft = {
+          name: '',
+          refIngredientId: acquaId,
+          ingredients: [
+            { id: generateId('ing'), name: 'Farina', rawQuantity: '', unit: 'kg' },
+            { id: acquaId, name: 'Acqua', rawQuantity: '', unit: 'ml' }
+          ]
+        };
+        $('delete-dough-wrap').hidden = true;
+      }
+
+      $('dough-name-input').value = state.editDraft.name;
+      renderEditIngredients();
+      updateEditBakersSummary();
+      switchView('edit');
+      renderEditStepUi();
+    }
+
+    function handleEditNextOrSave() {
+      const errEl = $('edit-error-banner');
+      state.editDraft.name = $('dough-name-input').value;
+
+      if (state.wizardMode && state.wizardStep === 1) {
+        const trimmed = state.editDraft.name.trim();
+        if (!trimmed) {
+          errEl.textContent = "Inserisci il nome dell'impasto.";
+          errEl.hidden = false;
+          return;
+        }
+        const dup = state.doughs.some(
+          (d) => d.name.trim().toLowerCase() === trimmed.toLowerCase()
+        );
+        if (dup) {
+          errEl.textContent = 'Esiste già un impasto con questo nome.';
+          errEl.hidden = false;
+          return;
+        }
+        errEl.hidden = true;
+        state.wizardStep = 2;
+        renderEditStepUi();
+        return;
+      }
+
+      if (state.wizardMode && state.wizardStep === 2) {
+        const check = validateDoughDraft(state.editDraft, state.doughs, state.editingId);
+        if (!check.ok) {
+          errEl.textContent = check.error;
+          errEl.hidden = false;
+          errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+        errEl.hidden = true;
+        state.wizardStep = 3;
+        renderEditStepUi();
+        return;
+      }
+
+      handleSaveDough();
+    }
+
+    function handleEditBack() {
+      if (state.wizardMode && state.wizardStep > 1) {
+        state.wizardStep -= 1;
+        renderEditStepUi();
+        return;
+      }
+      switchView('list');
+    }
+
+    function getParsedDraftIngredients() {
+      return state.editDraft.ingredients.map((row) => ({
+        id: row.id,
+        name: row.name,
+        quantity: parseLocaleNumber(row.rawQuantity),
+        unit: row.unit
+      }));
+    }
+
+    function updateEditBakersSummary() {
+      const parsed = getParsedDraftIngredients();
+      const { totalFlourBase, percentages } = computeBakersPercentages(parsed);
+      const summaryEl = $('edit-bakers-summary');
+      const refIng = state.editDraft.ingredients.find(
+        (i) => i.id === state.editDraft.refIngredientId
+      );
+
+      if (totalFlourBase <= 0) {
+        summaryEl.textContent =
+          'Aggiungi un ingrediente "Farina" (> 0) per vedere le percentuali del panettiere.';
+      } else {
+        const flourFormatted = formatReadableQuantity(totalFlourBase, 'g').formatted;
+        const waterIdx = parsed.findIndex((i) => /acqua/i.test(i.name));
+        const hydroPart =
+          waterIdx !== -1 && percentages[waterIdx] !== null
+            ? ' • Idratazione: ' + formatItalianNumber(percentages[waterIdx], 1) + '%'
+            : '';
+        const refPart = refIng && refIng.name ? ' • Rif: ' + refIng.name : '';
+        summaryEl.textContent = 'Farina totale: ' + flourFormatted + hydroPart + refPart;
+      }
+
+      // Aggiorna i badge % sulle singole righe senza perdere il focus degli input
+      const rows = $('edit-ingredients-list').querySelectorAll('.ing-row');
+      rows.forEach((rowEl, idx) => {
+        const badge = rowEl.querySelector('.baker-pct-tag');
+        if (!badge) return;
+        const pct = percentages[idx];
+        badge.textContent = pct !== null ? formatItalianNumber(pct, 1) + '%' : '—';
+      });
+    }
+
+    function renderEditIngredients() {
+      const container = $('edit-ingredients-list');
+      container.innerHTML = '';
+      const list = state.editDraft.ingredients;
+
+      list.forEach((ing, index) => {
+        const isRef = ing.id === state.editDraft.refIngredientId;
+        const row = document.createElement('div');
+        row.className = 'ing-row' + (isRef ? ' is-ref' : '');
+
+        if (isRef) {
+          const refBanner = document.createElement('div');
+          refBanner.className = 'ing-ref-banner';
+          refBanner.textContent = '★ Ingrediente di riferimento';
+          row.appendChild(refBanner);
+        }
+
+        const top = document.createElement('div');
+        top.className = 'ing-top';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'text-input';
+        nameInput.placeholder = 'Nome ingrediente (es. Farina)';
+        nameInput.value = ing.name;
+        nameInput.autocomplete = 'off';
+        nameInput.addEventListener('input', (e) => {
+          state.editDraft.ingredients[index].name = e.target.value;
+          updateEditBakersSummary();
+        });
+
+        const refBtn = document.createElement('button');
+        refBtn.type = 'button';
+        refBtn.className = 'ref-pill' + (isRef ? ' is-selected' : '');
+        refBtn.textContent = isRef ? '★ Base' : 'Imposta rif.';
+        refBtn.setAttribute('aria-pressed', String(isRef));
+        refBtn.title = 'Imposta come ingrediente di riferimento';
+        refBtn.addEventListener('click', () => {
+          state.editDraft.refIngredientId = ing.id;
+          renderEditIngredients();
+          updateEditBakersSummary();
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-ing-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.setAttribute('aria-label', 'Rimuovi ingrediente');
+        removeBtn.disabled = list.length <= 1;
+        removeBtn.addEventListener('click', () => {
+          if (state.editDraft.ingredients.length <= 1) return;
+          const removedId = state.editDraft.ingredients[index].id;
+          state.editDraft.ingredients.splice(index, 1);
+          if (state.editDraft.refIngredientId === removedId) {
+            state.editDraft.refIngredientId = state.editDraft.ingredients[0].id;
+          }
+          renderEditIngredients();
+          updateEditBakersSummary();
+        });
+
+        top.appendChild(nameInput);
+        top.appendChild(refBtn);
+        top.appendChild(removeBtn);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'ing-bottom';
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'text';
+        qtyInput.className = 'text-input';
+        qtyInput.setAttribute('inputmode', 'decimal');
+        qtyInput.placeholder = 'Quantità';
+        qtyInput.value = ing.rawQuantity;
+        qtyInput.autocomplete = 'off';
+        qtyInput.addEventListener('input', (e) => {
+          state.editDraft.ingredients[index].rawQuantity = e.target.value;
+          updateEditBakersSummary();
+        });
+
+        const unitSelect = document.createElement('select');
+        unitSelect.className = 'unit-select';
+        unitSelect.setAttribute('aria-label', 'Unità');
+        VALID_UNITS.forEach((u) => {
+          const opt = document.createElement('option');
+          opt.value = u;
+          opt.textContent = u;
+          if (u === ing.unit) opt.selected = true;
+          unitSelect.appendChild(opt);
+        });
+        unitSelect.addEventListener('change', (e) => {
+          state.editDraft.ingredients[index].unit = e.target.value;
+          updateEditBakersSummary();
+        });
+
+        const pctBadge = document.createElement('span');
+        pctBadge.className = 'baker-pct-tag';
+        pctBadge.title = 'Percentuale rispetto alla farina';
+        pctBadge.textContent = '—';
+
+        bottom.appendChild(qtyInput);
+        bottom.appendChild(unitSelect);
+        bottom.appendChild(pctBadge);
+
+        row.appendChild(top);
+        row.appendChild(bottom);
+        container.appendChild(row);
+      });
+
+      updateEditBakersSummary();
+    }
+
+    function handleSaveDough() {
+      state.editDraft.name = $('dough-name-input').value;
+      const result = validateDoughDraft(state.editDraft, state.doughs, state.editingId);
+      const errEl = $('edit-error-banner');
+
+      if (!result.ok) {
+        errEl.textContent = result.error;
+        errEl.hidden = false;
+        errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      errEl.hidden = true;
+      const updated = state.doughs.slice();
+      if (state.editingId) {
+        const idx = updated.findIndex((d) => d.id === state.editingId);
+        if (idx !== -1) {
+          updated[idx] = result.dough;
+        } else {
+          updated.push(result.dough);
+        }
+      } else {
+        updated.push(result.dough);
+      }
+
+      saveDoughs(updated);
+      renderList();
+      switchView('list');
+      showToast('Impasto salvato');
+    }
+
+    // ---------- Screen 3: Calcola ----------
+    function openCalcView(doughId) {
+      const dough = state.doughs.find((d) => d.id === doughId);
+      if (!dough) return;
+
+      state.calcDoughId = dough.id;
+      const refIng =
+        dough.ingredients.find((ing) => ing.id === dough.refIngredientId) ||
+        dough.ingredients[0];
+
+      // Di default usa l'unità salvata (o 'l' / 'kg' facilmente selezionabile)
+      state.calcInputUnit = refIng.unit;
+
+      $('calc-dough-title').textContent = dough.name;
+      $('calc-input-label').textContent = 'Quantità di ' + refIng.name;
+      $('calc-ref-saved').textContent =
+        'Ricetta: ' + formatItalianNumber(refIng.quantity, 2) + ' ' + refIng.unit;
+
+      const inputEl = $('calc-input');
+      inputEl.value = '';
+      $('btn-calc-clear').hidden = true;
+
+      renderCalcUnitToggle(refIng.unit);
+      renderCalcResults();
+      switchView('calc');
+
+      setTimeout(() => {
+        inputEl.focus();
+      }, 80);
+    }
+
+    function renderCalcUnitToggle(refUnit) {
+      const container = $('calc-unit-toggle');
+      container.innerHTML = '';
+      const family = getUnitFamily(refUnit);
+
+      family.forEach((u) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'unit-toggle-btn' + (state.calcInputUnit === u ? ' is-active' : '');
+        btn.textContent = u;
+        btn.addEventListener('click', () => {
+          state.calcInputUnit = u;
+          renderCalcUnitToggle(refUnit);
+          renderCalcResults();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCalcResults() {
+      const dough = state.doughs.find((d) => d.id === state.calcDoughId);
+      if (!dough) return;
+
+      const raw = $('calc-input').value;
+      const clearBtn = $('btn-calc-clear');
+      clearBtn.hidden = raw.trim().length === 0;
+
+      const errEl = $('calc-error');
+      const placeholderEl = $('calc-placeholder');
+      const resultsCard = $('calc-results-card');
+
+      if (!raw.trim()) {
+        errEl.hidden = true;
+        resultsCard.hidden = true;
+        placeholderEl.hidden = false;
+        return;
+      }
+
+      const qty = parseLocaleNumber(raw);
+      if (!Number.isFinite(qty) || qty <= 0) {
+        errEl.textContent = 'Inserisci un numero maggiore di 0 (es. 3 o 1,5).';
+        errEl.hidden = false;
+        resultsCard.hidden = true;
+        placeholderEl.hidden = true;
+        return;
+      }
+
+      const calc = calculateDough(dough, qty, state.calcInputUnit);
+      if (!calc.ok) {
+        errEl.textContent = calc.error;
+        errEl.hidden = false;
+        resultsCard.hidden = true;
+        placeholderEl.hidden = true;
+        return;
+      }
+
+      errEl.hidden = true;
+      placeholderEl.hidden = true;
+      resultsCard.hidden = false;
+
+      $('calc-factor-badge').textContent = 'Fattore ×' + calc.factorFormatted;
+
+      const listEl = $('calc-results-list');
+      listEl.innerHTML = '';
+
+      calc.items.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'result-item' + (item.isReference ? ' is-ref' : '');
+
+        const left = document.createElement('div');
+        left.className = 'result-name-col';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'result-name';
+        nameSpan.textContent = item.name;
+        if (item.isReference) {
+          const refBadge = document.createElement('span');
+          refBadge.className = 'result-ref-pill';
+          refBadge.textContent = '★ Rif.';
+          nameSpan.appendChild(refBadge);
+        }
+
+        left.appendChild(nameSpan);
+
+        if (item.bakerPct !== null) {
+          const pctSpan = document.createElement('span');
+          pctSpan.className = 'result-sub';
+          pctSpan.textContent = formatItalianNumber(item.bakerPct, 1) + '% su farina';
+          left.appendChild(pctSpan);
+        }
+
+        const right = document.createElement('strong');
+        right.className = 'result-qty';
+        right.textContent = item.formatted;
+
+        li.appendChild(left);
+        li.appendChild(right);
+        listEl.appendChild(li);
+      });
+
+      $('calc-total-weight').textContent = calc.totalWeightFormatted;
+    }
+
+    function copyCalculatedResults() {
+      const dough = state.doughs.find((d) => d.id === state.calcDoughId);
+      if (!dough) return;
+      const qty = parseLocaleNumber($('calc-input').value);
+      const calc = calculateDough(dough, qty, state.calcInputUnit);
+      if (!calc.ok) return;
+
+      const lines = [
+        dough.name + ' (×' + calc.factorFormatted + ')',
+        '----------------',
+        ...calc.items.map((it) => '• ' + it.name + ': ' + it.formatted),
+        '----------------',
+        'Peso totale impasto: ' + calc.totalWeightFormatted
+      ];
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast('Dosi copiate negli appunti'))
+          .catch(() => showToast('Impossibile copiare automaticamente'));
+      } else {
+        showToast('Appunti non disponibili su questo dispositivo');
+      }
+    }
+
+    // ---------- Export / Import PDF ----------
+    function exportDoughsPdf() {
+      const pdfBytes = buildDoughsPdfBytes(state.doughs, new Date());
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'impasti-timeout-' + dateStr + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('PDF impasti esportato');
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const nameLower = (file.name || '').toLowerCase();
+      if (file.type && file.type !== 'application/pdf' && !nameLower.endsWith('.pdf')) {
+        showToast('Seleziona solo file PDF (.pdf)');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const buffer = reader.result;
+        const sanitized = extractDoughsFromPdfBytes(new Uint8Array(buffer));
+        if (!sanitized.ok) {
+          showToast(sanitized.error);
+          return;
+        }
+
+        const incoming = sanitized.doughs;
+        if (state.doughs.length === 0) {
+          saveDoughs(incoming);
+          renderList();
+          showToast('Importati ' + incoming.length + ' impasti dal PDF');
+          return;
+        }
+
+        openModal(
+          'Importa da PDF (' + incoming.length + ')',
+          'Vuoi aggiungere gli impasti trovati nel PDF a quelli già salvati oppure sostituire tutta la lista?',
+          [
+            {
+              label: 'Aggiungi ai salvati',
+              className: 'btn-primary',
+              onClick: () => {
+                const merged = state.doughs.slice();
+                let renamed = 0;
+                incoming.forEach((d) => {
+                  const uniqueName = makeUniqueDoughName(d.name, merged);
+                  if (uniqueName !== d.name) renamed++;
+                  merged.push({
+                    id: generateId('dough'),
+                    name: uniqueName,
+                    refIngredientId: d.refIngredientId,
+                    ingredients: d.ingredients
+                  });
+                });
+                saveDoughs(merged);
+                renderList();
+                showToast(
+                  renamed > 0
+                    ? 'Importati ' + incoming.length + ' (' + renamed + ' rinominati)'
+                    : 'Importati ' + incoming.length + ' impasti'
+                );
+              }
+            },
+            {
+              label: 'Sostituisci tutti i salvati',
+              className: 'btn-danger-outline',
+              onClick: () => {
+                saveDoughs(incoming);
+                renderList();
+                showToast('Lista sostituita (' + incoming.length + ' impasti)');
+              }
+            },
+            {
+              label: 'Annulla',
+              className: 'btn-secondary'
+            }
+          ]
+        );
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ---------- Event Listeners ----------
+    $('btn-new-dough').addEventListener('click', () => openEditView(null));
+    $('btn-restore-defaults').addEventListener('click', () => {
+      saveDoughs(createDefaultDoughs());
+      renderList();
+      showToast('Ricette di esempio ripristinate');
+    });
+
+    $('btn-export-pdf').addEventListener('click', exportDoughsPdf);
+    $('btn-import-pdf').addEventListener('click', () => $('import-file-input').click());
+    $('import-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      handleImportFile(file);
+    });
+
+    $('btn-edit-back').addEventListener('click', handleEditBack);
+    $('btn-edit-save-top').addEventListener('click', handleEditNextOrSave);
+    $('btn-edit-save-bottom').addEventListener('click', handleEditNextOrSave);
+
+    $('dough-name-input').addEventListener('input', (e) => {
+      if (state.editDraft) state.editDraft.name = e.target.value;
+    });
+
+    $('btn-add-ingredient').addEventListener('click', () => {
+      state.editDraft.ingredients.push({
+        id: generateId('ing'),
+        name: '',
+        rawQuantity: '',
+        unit: 'g'
+      });
+      renderEditIngredients();
+      const inputs = $('edit-ingredients-list').querySelectorAll('.ing-row input[type="text"]');
+      if (inputs.length >= 2) {
+        inputs[inputs.length - 2].focus();
+      }
+    });
+
+    $('btn-delete-dough').addEventListener('click', () => {
+      if (!state.editingId) return;
+      const target = state.doughs.find((d) => d.id === state.editingId);
+      openModal(
+        'Elimina impasto',
+        'Vuoi eliminare definitivamente "' + (target ? target.name : 'questo impasto') + '"?',
+        [
+          {
+            label: 'Elimina',
+            className: 'btn-danger-outline',
+            onClick: () => {
+              const filtered = state.doughs.filter((d) => d.id !== state.editingId);
+              saveDoughs(filtered);
+              renderList();
+              switchView('list');
+              showToast('Impasto eliminato');
+            }
+          },
+          {
+            label: 'Annulla',
+            className: 'btn-secondary'
+          }
+        ]
+      );
+    });
+
+    $('btn-calc-back').addEventListener('click', () => switchView('list'));
+    $('btn-calc-edit').addEventListener('click', () => {
+      if (state.calcDoughId) openEditView(state.calcDoughId);
+    });
+    $('calc-input').addEventListener('input', renderCalcResults);
+    $('btn-calc-clear').addEventListener('click', () => {
+      const input = $('calc-input');
+      input.value = '';
+      renderCalcResults();
+      input.focus();
+    });
+    $('btn-copy-results').addEventListener('click', copyCalculatedResults);
+
+    // Service Worker (attivo sul web / PWA, ignorato dentro runtime nativo Capacitor)
+    const isNativeCapacitor =
+      window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === 'function' &&
+      window.Capacitor.isNativePlatform();
+
+    if ('serviceWorker' in navigator && !isNativeCapacitor) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Registrazione Service Worker fallita:', err);
+        });
+      });
+    }
+
+    // Boot
+    state.doughs = loadDoughs();
+    renderList();
+    switchView('list');
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  }
+
+  const exportedApi = {
+    createDefaultDoughs,
+    parseLocaleNumber,
+    formatItalianNumber,
+    toBaseUnit,
+    formatReadableQuantity,
+    computeBakersPercentages,
+    calculateDough,
+    validateDoughDraft,
+    sanitizeImportedPayload,
+    makeUniqueDoughName,
+    buildDoughsPdfBytes,
+    extractDoughsFromPdfBytes
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exportedApi;
+  } else {
+    root.TimeOutImpasti = exportedApi;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+</body>
+</html>
