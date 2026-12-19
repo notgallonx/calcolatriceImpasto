@@ -1,14 +1,14 @@
 {
-  "name": "Time Out – Calcolatrice Impasti",
-  "short_name": "Time Out Impasti",
-  "description": "Calcolatrice mobile-first di impasti per pizzeria con dosi proporzionali, percentuali del panettiere e backup PDF.",
+  "name": "Time Out",
+  "short_name": "Time Out",
+  "description": "Time Out: calcolatrice impasti per pizzeria per idratazione, litri d'acqua e numero di panetti.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#bc2f24",
-  "theme_color": "#bc2f24",
+  "background_color": "#f3edea",
+  "theme_color": "#f3edea",
   "icons": [
     {
       "src": "./icon-512.png",
