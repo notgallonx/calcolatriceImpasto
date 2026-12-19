@@ -1,7 +1,7 @@
 {
   "name": "Time Out",
   "short_name": "Time Out",
-  "description": "Time Out: calcolatrice impasti per pizzeria per idratazione, litri d'acqua e numero di panetti.",
+  "description": "Time Out: calcolatrice impasti per pizzeria, calcola le dosi di ogni ingrediente partendo dall'idratazione in percentuale.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
