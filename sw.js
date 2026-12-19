@@ -1,4 +1,4 @@
-const CACHE_NAME = 'timeout-impasti-v5';
+const CACHE_NAME = 'timeout-impasti-v18';
 const PRECACHE_URLS = [
   './',
   './index.html',
