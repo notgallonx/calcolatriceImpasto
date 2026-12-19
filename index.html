@@ -6,7 +6,7 @@
   <title>Time Out</title>
 
   <!-- PWA & iOS Safari Meta Tags -->
-  <meta name="description" content="Time Out: calcolatrice impasti per pizzeria, calcola le dosi di ogni ingrediente per idratazione, litri d'acqua o numero di panetti.">
+  <meta name="description" content="Time Out: calcolatrice impasti per pizzeria, calcola le dosi di ogni ingrediente partendo dall'idratazione in percentuale.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -125,10 +125,6 @@
   --danger-soft: rgba(198, 40, 40, 0.12);
   --danger-border: rgba(198, 40, 40, 0.34);
 
-  --toast-bg: rgba(27, 20, 21, 0.84);
-  --toast-border: rgba(255, 255, 255, 0.22);
-  --toast-text: #ffffff;
-
   --radius-xl: 26px;
   --radius: 22px;
   --radius-md: 16px;
@@ -227,10 +223,6 @@ html[data-resolved-theme="dark"] {
   --danger: #ff6961;
   --danger-soft: rgba(255, 105, 97, 0.16);
   --danger-border: rgba(255, 105, 97, 0.36);
-
-  --toast-bg: rgba(42, 30, 32, 0.86);
-  --toast-border: rgba(255, 255, 255, 0.2);
-  --toast-text: #ffffff;
 }
 
 /* ==================== RESET & BASE ==================== */
@@ -699,13 +691,6 @@ textarea {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-.btn-icon-square {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 999px;
-}
-
 /* ==================== DOUGH LIST (SCREEN 1) ==================== */
 .dough-list {
   display: flex;
@@ -810,19 +795,15 @@ textarea {
 
 .dough-card-actions {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
   margin-top: 2px;
 }
 
 .dough-card-actions .btn {
   min-height: 44px;
-  padding: 9px 15px;
-  font-size: 0.93rem;
-}
-
-.dough-card-actions .btn-icon-square {
-  padding: 0;
+  padding: 9px 16px;
+  font-size: 0.94rem;
 }
 
 /* ==================== EMPTY STATE (STATIONARY LOGO + HIGH-CONTRAST RINGS) ==================== */
@@ -1299,102 +1280,6 @@ html[data-resolved-theme="dark"] .ing-row.is-ref {
 }
 
 /* ==================== CALCULATE VIEW (SCREEN 3) ==================== */
-.calc-utility-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.mode-segmented {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  flex: 1;
-  border-radius: 999px;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(180%);
-  backdrop-filter: blur(var(--blur-md)) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.mode-seg-btn {
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 0.28s var(--spring),
-    color 0.2s ease,
-    box-shadow 0.28s ease,
-    transform 0.24s var(--spring-bouncy);
-}
-
-.mode-seg-btn:active {
-  transform: scale(0.95);
-}
-
-.mode-seg-btn.is-active {
-  background: var(--accent-glass);
-  border-color: rgba(255, 255, 255, 0.32);
-  color: #ffffff;
-  box-shadow:
-    0 6px 16px -6px var(--accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
-}
-
-.wakelock-pill {
-  min-height: 46px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(180%);
-  backdrop-filter: blur(var(--blur-md)) saturate(180%);
-  box-shadow: var(--glass-shadow);
-  color: var(--text-muted);
-  font-size: 0.77rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.24s var(--spring-bouncy), border-color 0.22s ease, color 0.22s ease, background 0.22s ease;
-}
-
-.wakelock-pill:active {
-  transform: scale(0.93);
-}
-
-.wakelock-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  opacity: 0.45;
-  transition: background 0.24s ease, box-shadow 0.24s ease, opacity 0.24s ease;
-}
-
-.wakelock-pill.is-on {
-  color: var(--success);
-  border-color: var(--success-border);
-  background: linear-gradient(145deg, var(--success-soft), var(--glass-bg-subtle));
-}
-
-.wakelock-pill.is-on .wakelock-dot {
-  background: var(--success);
-  opacity: 1;
-  box-shadow: 0 0 10px var(--success);
-}
-
 .calc-input-card {
   display: flex;
   flex-direction: column;
@@ -1620,24 +1505,6 @@ html[data-resolved-theme="dark"] .ing-row.is-ref {
   font-size: 1.08rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.panetti-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.panetti-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.panetti-sub-label {
-  font-size: 0.77rem;
-  font-weight: 700;
-  color: var(--text-muted);
 }
 
 .inline-error {
@@ -2235,36 +2102,6 @@ html[data-resolved-theme="dark"] .check-circle {
   gap: 9px;
 }
 
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(88px + env(safe-area-inset-bottom));
-  z-index: 60;
-  background: var(--toast-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid var(--toast-border);
-  color: var(--toast-text);
-  padding: 11px 18px;
-  border-radius: 999px;
-  font-size: 0.89rem;
-  font-weight: 700;
-  box-shadow:
-    0 12px 28px -6px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  max-width: calc(100vw - 32px);
-  text-align: center;
-  opacity: 0;
-  transform: translate3d(-50%, 16px, 0) scale(0.92);
-  transition: transform 0.34s var(--spring-bouncy), opacity 0.22s ease;
-  pointer-events: none;
-}
-
-.toast.is-visible {
-  opacity: 1;
-  transform: translate3d(-50%, 0, 0) scale(1);
-}
-
 /* ==================== KEYFRAME ANIMATIONS ==================== */
 @keyframes orbDrift1 {
   0% { transform: translate3d(0, 0, 0) scale(1); }
@@ -2598,13 +2435,6 @@ html[data-resolved-theme="dark"] .check-circle {
           </div>
 
           <div id="edit-existing-actions" class="edit-extra-actions" hidden>
-            <button type="button" id="btn-edit-duplicate" class="btn btn-secondary btn-block">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2"/>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-              </svg>
-              Duplica impasto
-            </button>
             <button type="button" id="btn-delete-dough" class="btn btn-danger-outline btn-block">
               Elimina impasto
             </button>
@@ -2637,18 +2467,6 @@ html[data-resolved-theme="dark"] .check-circle {
       </header>
 
       <main class="view-body">
-        <!-- Barra modalità (Acqua / Panetti) + Schermo sempre acceso -->
-        <div class="calc-utility-row">
-          <div class="mode-segmented" role="tablist" aria-label="Modalità di calcolo">
-            <button type="button" id="btn-mode-water" class="mode-seg-btn is-active" role="tab" aria-selected="true">Per acqua</button>
-            <button type="button" id="btn-mode-panetti" class="mode-seg-btn" role="tab" aria-selected="false">Per panetti</button>
-          </div>
-          <button type="button" id="btn-wakelock" class="wakelock-pill" aria-pressed="true" title="Mantieni schermo acceso">
-            <span class="wakelock-dot" aria-hidden="true"></span>
-            <span id="wakelock-label">Schermo</span>
-          </button>
-        </div>
-
         <div class="card calc-input-card">
           <div class="calc-ref-header">
             <span class="field-label" id="calc-input-label">Idratazione desiderata</span>
@@ -2674,7 +2492,7 @@ html[data-resolved-theme="dark"] .check-circle {
           <!-- Preset rapidi idratazione -->
           <div id="hydration-presets" class="preset-row" aria-label="Preset idratazione"></div>
 
-          <!-- Modalità A: Quantità di acqua -->
+          <!-- Quantità di acqua -->
           <div id="calc-water-panel" class="calc-anchor-box">
             <div class="calc-anchor-top">
               <span class="calc-anchor-label">Quantità di acqua</span>
@@ -2693,39 +2511,6 @@ html[data-resolved-theme="dark"] .check-circle {
               <div id="calc-anchor-unit-toggle" class="unit-toggle" role="group" aria-label="Unità acqua"></div>
             </div>
             <div id="water-presets" class="preset-row" aria-label="Preset acqua"></div>
-          </div>
-
-          <!-- Modalità B: Numero panetti × grammatura -->
-          <div id="calc-panetti-panel" class="calc-anchor-box" hidden>
-            <div class="calc-anchor-top">
-              <span class="calc-anchor-label">Calcolo per panetti</span>
-              <span class="ref-badge" id="calc-panetti-total-badge">Totale: 0 g</span>
-            </div>
-            <div class="panetti-grid">
-              <div class="panetti-field">
-                <label for="calc-panetti-count" class="panetti-sub-label">Numero panetti</label>
-                <input
-                  type="text"
-                  id="calc-panetti-count"
-                  class="text-input calc-anchor-input"
-                  inputmode="numeric"
-                  placeholder="0"
-                  autocomplete="off"
-                >
-              </div>
-              <div class="panetti-field">
-                <label for="calc-panetti-weight" class="panetti-sub-label">Peso panetto (g)</label>
-                <input
-                  type="text"
-                  id="calc-panetti-weight"
-                  class="text-input calc-anchor-input"
-                  inputmode="decimal"
-                  placeholder="0"
-                  autocomplete="off"
-                >
-              </div>
-            </div>
-            <div id="panetti-weight-presets" class="preset-row" aria-label="Preset grammatura panetto"></div>
           </div>
 
           <p id="calc-error" class="inline-error" role="alert" hidden></p>
@@ -2770,10 +2555,7 @@ html[data-resolved-theme="dark"] .check-circle {
           <ul id="calc-results-list" class="results-list"></ul>
 
           <div class="total-weight-row">
-            <div class="total-label-col">
-              <span class="total-label">Peso totale impasto</span>
-              <span id="calc-total-sub" class="total-sub" hidden></span>
-            </div>
+            <span class="total-label">Peso totale impasto</span>
             <strong id="calc-total-weight" class="total-value">0 g</strong>
           </div>
         </div>
@@ -2854,9 +2636,6 @@ html[data-resolved-theme="dark"] .check-circle {
     </div>
   </div>
 
-  <!-- Toast feedback Liquid Glass -->
-  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
-
   <script>
 (function (root) {
   'use strict';
@@ -2864,7 +2643,6 @@ html[data-resolved-theme="dark"] .check-circle {
   const STORAGE_KEY = 'timeout_impasti_v1';
   const STORAGE_INIT_KEY = 'timeout_impasti_initialized_v1';
   const THEME_STORAGE_KEY = 'timeout_theme_v1';
-  const WAKELOCK_STORAGE_KEY = 'timeout_wakelock_v1';
   const VALID_UNITS = ['g', 'kg', 'ml', 'l'];
 
   // ==================== PURE DOMAIN LOGIC ====================
@@ -3110,67 +2888,6 @@ html[data-resolved-theme="dark"] .check-circle {
   }
 
   /**
-   * Calcola le dosi partendo da idratazione (%), numero panetti e grammatura del singolo panetto.
-   */
-  function calculateDoughByPanetti(dough, hydrationPct, count, weightGrams) {
-    if (!dough || !Array.isArray(dough.ingredients) || dough.ingredients.length === 0) {
-      return { ok: false, error: 'Impasto non valido o privo di ingredienti.' };
-    }
-    if (!Number.isFinite(hydrationPct) || hydrationPct <= 0) {
-      return { ok: false, error: "Inserisci un'idratazione maggiore di 0." };
-    }
-    if (!Number.isFinite(count) || count <= 0) {
-      return { ok: false, error: 'Inserisci un numero di panetti maggiore di 0.' };
-    }
-    if (!Number.isFinite(weightGrams) || weightGrams <= 0) {
-      return { ok: false, error: 'Inserisci un peso per panetto maggiore di 0.' };
-    }
-
-    const info = getDoughHydrationInfo(dough);
-    if (info.totalFlourBase <= 0) {
-      return {
-        ok: false,
-        error: 'Aggiungi un ingrediente "Farina" (> 0) alla ricetta per calcolare le dosi.'
-      };
-    }
-    if (info.waterIndices.length === 0 || info.totalWaterBase <= 0) {
-      return {
-        ok: false,
-        error: 'Aggiungi un ingrediente "Acqua" (> 0) alla ricetta per calcolare con l\'idratazione.'
-      };
-    }
-
-    const targetTotalBase = count * weightGrams;
-    const hRatio = hydrationPct / 100;
-    const othersPerFlour = info.totalOtherBase / info.totalFlourBase;
-    const newFlourBase = targetTotalBase / (1 + hRatio + othersPerFlour);
-    const newWaterBase = newFlourBase * hRatio;
-
-    const { items, totalWeightBase } = buildScaledItems(dough, info, newFlourBase, newWaterBase);
-    const totalReadable = formatReadableQuantity(totalWeightBase, 'g');
-    const waterReadable = formatReadableQuantity(newWaterBase, 'ml');
-    const hydrationFormatted = formatItalianNumber(hydrationPct, 1);
-    const countFormatted = formatItalianNumber(count, 0);
-    const weightFormatted = formatItalianNumber(weightGrams, 1);
-
-    return {
-      ok: true,
-      mode: 'panetti',
-      hydrationPct: hydrationPct,
-      hydrationFormatted: hydrationFormatted,
-      panettiCount: count,
-      panettoWeight: weightGrams,
-      waterBase: newWaterBase,
-      waterFormatted: waterReadable.formatted,
-      summaryBadge: hydrationFormatted + '% • ' + countFormatted + ' × ' + weightFormatted + ' g',
-      totalSubLabel: countFormatted + ' panetti da ' + weightFormatted + ' g',
-      items: items,
-      totalWeightBase: totalWeightBase,
-      totalWeightFormatted: totalReadable.formatted
-    };
-  }
-
-  /**
    * Calcolatore temperatura acqua con regola fissa (55 spirale, 60 forcella, 65 tuffanti/mano).
    */
   function calculateWaterTemperature(constantVal, ambientTemp, flourTemp) {
@@ -3307,22 +3024,6 @@ html[data-resolved-theme="dark"] .check-circle {
       counter++;
     }
     return clean + ' (' + counter + ')';
-  }
-
-  function duplicateDoughObject(sourceDough, existingDoughs) {
-    const newIngredients = sourceDough.ingredients.map((ing) => ({
-      id: generateId('ing'),
-      name: ing.name,
-      quantity: ing.quantity,
-      unit: ing.unit
-    }));
-    return {
-      id: generateId('dough'),
-      name: makeUniqueDoughName(sourceDough.name, existingDoughs),
-      refIngredientId: newIngredients.length > 0 ? newIngredients[0].id : '',
-      notes: typeof sourceDough.notes === 'string' ? sourceDough.notes : '',
-      ingredients: newIngredients
-    };
   }
 
   // ==================== PDF EXPORT & IMPORT (VANILLA JS PDF 1.4) ====================
@@ -3880,17 +3581,13 @@ html[data-resolved-theme="dark"] .check-circle {
       wizardMode: false,
       wizardStep: 1,
       calcDoughId: null,
-      calcMode: 'water', // 'water' | 'panetti'
       calcAnchorUnit: 'l',
       calcResultsVisible: false,
       checkedIngredients: new Set(),
       lastCalcResult: null,
       themePref: 'auto', // 'auto' | 'light' | 'dark'
-      wakeLockEnabled: true,
-      wakeLockSentinel: null,
       waterTempOpen: false,
-      toastTimer: null,
-      toastHideTimer: null,
+      copyFeedbackTimer: null,
       modalCloseTimer: null
     };
 
@@ -3916,7 +3613,7 @@ html[data-resolved-theme="dark"] .check-circle {
     };
     const themeLabels = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 
-    function applyTheme(pref, announce) {
+    function applyTheme(pref) {
       state.themePref = pref;
       const prefersDark =
         window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -3938,10 +3635,6 @@ html[data-resolved-theme="dark"] .check-circle {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, pref);
       } catch (e) {}
-
-      if (announce) {
-        showToast('Tema: ' + themeLabels[pref]);
-      }
     }
 
     function initTheme() {
@@ -3950,61 +3643,15 @@ html[data-resolved-theme="dark"] .check-circle {
         const raw = localStorage.getItem(THEME_STORAGE_KEY);
         if (raw === 'light' || raw === 'dark' || raw === 'auto') saved = raw;
       } catch (e) {}
-      applyTheme(saved, false);
+      applyTheme(saved);
 
       if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
         const onChange = () => {
-          if (state.themePref === 'auto') applyTheme('auto', false);
+          if (state.themePref === 'auto') applyTheme('auto');
         };
         if (mq.addEventListener) mq.addEventListener('change', onChange);
       }
-    }
-
-    // ---------- Screen Wake Lock (Schermo sempre acceso) ----------
-    function updateWakeLockUi() {
-      const btn = $('btn-wakelock');
-      const label = $('wakelock-label');
-      if (!btn || !label) return;
-      const active = state.wakeLockEnabled && state.activeView === 'calc';
-      btn.classList.toggle('is-on', active);
-      btn.setAttribute('aria-pressed', state.wakeLockEnabled ? 'true' : 'false');
-      label.textContent = state.wakeLockEnabled ? 'Schermo ON' : 'Schermo OFF';
-    }
-
-    async function syncWakeLock() {
-      const shouldHold =
-        state.wakeLockEnabled &&
-        state.activeView === 'calc' &&
-        document.visibilityState === 'visible';
-
-      if (!shouldHold) {
-        if (state.wakeLockSentinel) {
-          try {
-            await state.wakeLockSentinel.release();
-          } catch (e) {}
-          state.wakeLockSentinel = null;
-        }
-        updateWakeLockUi();
-        return;
-      }
-
-      if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
-        if (!state.wakeLockSentinel) {
-          try {
-            const sentinel = await navigator.wakeLock.request('screen');
-            state.wakeLockSentinel = sentinel;
-            sentinel.addEventListener('release', () => {
-              if (state.wakeLockSentinel === sentinel) {
-                state.wakeLockSentinel = null;
-              }
-            });
-          } catch (e) {
-            // Silenzioso se bloccato da policy risparmio energetico
-          }
-        }
-      }
-      updateWakeLockUi();
     }
 
     // ---------- Persistence ----------
@@ -4045,7 +3692,7 @@ html[data-resolved-theme="dark"] .check-circle {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(doughs));
         localStorage.setItem(STORAGE_INIT_KEY, '1');
       } catch (e) {
-        showToast('Errore nel salvataggio locale');
+        console.error('Errore salvataggio localStorage:', e);
       }
     }
 
@@ -4062,25 +3709,7 @@ html[data-resolved-theme="dark"] .check-circle {
           triggerAnim(el, direction === 'back' ? 'enter-back' : 'enter-forward');
         }
       });
-      syncWakeLock();
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    function showToast(msg) {
-      const toast = $('app-toast');
-      clearTimeout(state.toastTimer);
-      clearTimeout(state.toastHideTimer);
-      toast.textContent = msg;
-      toast.hidden = false;
-      requestAnimationFrame(() => {
-        toast.classList.add('is-visible');
-      });
-      state.toastTimer = setTimeout(() => {
-        toast.classList.remove('is-visible');
-        state.toastHideTimer = setTimeout(() => {
-          toast.hidden = true;
-        }, 280);
-      }, 2400);
     }
 
     function closeModal(callback) {
@@ -4114,25 +3743,6 @@ html[data-resolved-theme="dark"] .check-circle {
       requestAnimationFrame(() => {
         backdrop.classList.add('is-open');
       });
-    }
-
-    function duplicateDoughById(doughId, navigateToList) {
-      const source = state.doughs.find((d) => d.id === doughId);
-      if (!source) return;
-      const cloned = duplicateDoughObject(source, state.doughs);
-      const updated = state.doughs.slice();
-      const idx = updated.findIndex((d) => d.id === doughId);
-      if (idx !== -1) {
-        updated.splice(idx + 1, 0, cloned);
-      } else {
-        updated.push(cloned);
-      }
-      saveDoughs(updated);
-      renderList();
-      if (navigateToList) {
-        switchView('list', 'back');
-      }
-      showToast('Impasto duplicato');
     }
 
     // ---------- Screen 1: Lista Impasti ----------
@@ -4225,18 +3835,8 @@ html[data-resolved-theme="dark"] .check-circle {
         editBtn.textContent = 'Modifica';
         editBtn.addEventListener('click', () => openEditView(dough.id));
 
-        const dupBtn = document.createElement('button');
-        dupBtn.type = 'button';
-        dupBtn.className = 'btn btn-secondary btn-icon-square';
-        dupBtn.setAttribute('aria-label', 'Duplica ' + dough.name);
-        dupBtn.title = 'Duplica impasto';
-        dupBtn.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-        dupBtn.addEventListener('click', () => duplicateDoughById(dough.id, false));
-
         actions.appendChild(calcBtn);
         actions.appendChild(editBtn);
-        actions.appendChild(dupBtn);
 
         card.appendChild(actions);
         listEl.appendChild(card);
@@ -4690,7 +4290,6 @@ html[data-resolved-theme="dark"] .check-circle {
       saveDoughs(updated);
       renderList();
       switchView('list', 'back');
-      showToast('Impasto salvato');
     }
 
     // ---------- Screen 3: Calcola (Acqua / Panetti, Preset, Spunta, Temp Acqua, Share) ----------
@@ -4733,12 +4332,6 @@ html[data-resolved-theme="dark"] .check-circle {
         $('calc-anchor-input').value = formatItalianNumber(val, 2);
         renderCalcResults();
       });
-
-      const currentWeight = parseLocaleNumber($('calc-panetti-weight').value);
-      renderPresetChips('panetti-weight-presets', [220, 250, 260, 280, 300], currentWeight, ' g', (val) => {
-        $('calc-panetti-weight').value = formatItalianNumber(val, 0);
-        renderCalcResults();
-      });
     }
 
     function renderCalcAnchorUi() {
@@ -4766,19 +4359,6 @@ html[data-resolved-theme="dark"] .check-circle {
         });
         unitContainer.appendChild(btn);
       });
-    }
-
-    function setCalcMode(mode) {
-      if (state.calcMode === mode) return;
-      state.calcMode = mode;
-      state.calcResultsVisible = false;
-      $('btn-mode-water').classList.toggle('is-active', mode === 'water');
-      $('btn-mode-water').setAttribute('aria-selected', mode === 'water' ? 'true' : 'false');
-      $('btn-mode-panetti').classList.toggle('is-active', mode === 'panetti');
-      $('btn-mode-panetti').setAttribute('aria-selected', mode === 'panetti' ? 'true' : 'false');
-      $('calc-water-panel').hidden = mode !== 'water';
-      $('calc-panetti-panel').hidden = mode !== 'panetti';
-      renderCalcResults();
     }
 
     function updateWeighProgress(totalCount) {
@@ -4835,14 +4415,6 @@ html[data-resolved-theme="dark"] .check-circle {
       state.calcResultsVisible = false;
       state.checkedIngredients = new Set();
       state.lastCalcResult = null;
-      state.calcMode = 'water';
-
-      $('btn-mode-water').classList.add('is-active');
-      $('btn-mode-water').setAttribute('aria-selected', 'true');
-      $('btn-mode-panetti').classList.remove('is-active');
-      $('btn-mode-panetti').setAttribute('aria-selected', 'false');
-      $('calc-water-panel').hidden = false;
-      $('calc-panetti-panel').hidden = true;
 
       const info = getDoughHydrationInfo(dough);
       $('calc-dough-title').textContent = dough.name;
@@ -4854,8 +4426,6 @@ html[data-resolved-theme="dark"] .check-circle {
 
       state.calcAnchorUnit = 'l';
       $('calc-anchor-input').value = '';
-      $('calc-panetti-count').value = '';
-      $('calc-panetti-weight').value = '';
       renderCalcAnchorUi();
 
       const inputEl = $('calc-input');
@@ -4895,72 +4465,36 @@ html[data-resolved-theme="dark"] .check-circle {
       const errEl = $('calc-error');
       const resultsCard = $('calc-results-card');
 
-      // Aggiorna badge totale panetti in live
-      if (state.calcMode === 'panetti') {
-        const cNum = parseLocaleNumber($('calc-panetti-count').value);
-        const wNum = parseLocaleNumber($('calc-panetti-weight').value);
-        const totBadge = $('calc-panetti-total-badge');
-        if (Number.isFinite(cNum) && cNum > 0 && Number.isFinite(wNum) && wNum > 0) {
-          totBadge.textContent = 'Totale: ' + formatReadableQuantity(cNum * wNum, 'g').formatted;
-        } else {
-          totBadge.textContent = 'Totale: 0 g';
-        }
+      const rawWater = $('calc-anchor-input').value;
+      if (!raw.trim() || !rawWater.trim()) {
+        errEl.hidden = true;
+        resultsCard.hidden = true;
+        state.calcResultsVisible = false;
+        state.lastCalcResult = null;
+        return;
       }
 
-      let calc = null;
-
-      if (state.calcMode === 'water') {
-        const rawWater = $('calc-anchor-input').value;
-        if (!raw.trim() || !rawWater.trim()) {
-          errEl.hidden = true;
-          resultsCard.hidden = true;
-          state.calcResultsVisible = false;
-          state.lastCalcResult = null;
-          return;
-        }
-        const hydrationPct = parseLocaleNumber(raw);
-        if (!Number.isFinite(hydrationPct) || hydrationPct <= 0) {
-          errEl.textContent = "Inserisci un'idratazione maggiore di 0.";
-          errEl.hidden = false;
-          resultsCard.hidden = true;
-          state.calcResultsVisible = false;
-          state.lastCalcResult = null;
-          return;
-        }
-        const waterQty = parseLocaleNumber(rawWater);
-        if (!Number.isFinite(waterQty) || waterQty <= 0) {
-          errEl.textContent = 'Inserisci una quantità di acqua maggiore di 0.';
-          errEl.hidden = false;
-          resultsCard.hidden = true;
-          state.calcResultsVisible = false;
-          state.lastCalcResult = null;
-          return;
-        }
-        calc = calculateDough(dough, hydrationPct, waterQty, state.calcAnchorUnit);
-      } else {
-        const rawCount = $('calc-panetti-count').value;
-        const rawWeight = $('calc-panetti-weight').value;
-        if (!raw.trim() || !rawCount.trim() || !rawWeight.trim()) {
-          errEl.hidden = true;
-          resultsCard.hidden = true;
-          state.calcResultsVisible = false;
-          state.lastCalcResult = null;
-          return;
-        }
-        const hydrationPct = parseLocaleNumber(raw);
-        if (!Number.isFinite(hydrationPct) || hydrationPct <= 0) {
-          errEl.textContent = "Inserisci un'idratazione maggiore di 0.";
-          errEl.hidden = false;
-          resultsCard.hidden = true;
-          state.calcResultsVisible = false;
-          state.lastCalcResult = null;
-          return;
-        }
-        const count = parseLocaleNumber(rawCount);
-        const weight = parseLocaleNumber(rawWeight);
-        calc = calculateDoughByPanetti(dough, hydrationPct, count, weight);
+      const hydrationPct = parseLocaleNumber(raw);
+      if (!Number.isFinite(hydrationPct) || hydrationPct <= 0) {
+        errEl.textContent = "Inserisci un'idratazione maggiore di 0.";
+        errEl.hidden = false;
+        resultsCard.hidden = true;
+        state.calcResultsVisible = false;
+        state.lastCalcResult = null;
+        return;
       }
 
+      const waterQty = parseLocaleNumber(rawWater);
+      if (!Number.isFinite(waterQty) || waterQty <= 0) {
+        errEl.textContent = 'Inserisci una quantità di acqua maggiore di 0.';
+        errEl.hidden = false;
+        resultsCard.hidden = true;
+        state.calcResultsVisible = false;
+        state.lastCalcResult = null;
+        return;
+      }
+
+      const calc = calculateDough(dough, hydrationPct, waterQty, state.calcAnchorUnit);
       if (!calc || !calc.ok) {
         errEl.textContent = calc ? calc.error : 'Controlla i valori inseriti.';
         errEl.hidden = false;
@@ -5014,9 +4548,6 @@ html[data-resolved-theme="dark"] .check-circle {
             state.checkedIngredients.add(item.id);
             li.classList.add('is-checked');
             li.setAttribute('aria-checked', 'true');
-            if (state.checkedIngredients.size === calc.items.length) {
-              showToast('Tutti gli ingredienti pesati!');
-            }
           }
           updateWeighProgress(calc.items.length);
         };
@@ -5065,14 +4596,6 @@ html[data-resolved-theme="dark"] .check-circle {
         listEl.appendChild(li);
       });
 
-      const totalSub = $('calc-total-sub');
-      if (calc.totalSubLabel) {
-        totalSub.textContent = calc.totalSubLabel;
-        totalSub.hidden = false;
-      } else {
-        totalSub.hidden = true;
-      }
-
       const totalEl = $('calc-total-weight');
       totalEl.textContent = calc.totalWeightFormatted;
       if (!justAppeared) {
@@ -5118,10 +4641,19 @@ html[data-resolved-theme="dark"] .check-circle {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
           .writeText(payload.text)
-          .then(() => showToast('Dosi copiate negli appunti'))
-          .catch(() => showToast('Impossibile copiare automaticamente'));
-      } else {
-        showToast('Appunti non disponibili su questo dispositivo');
+          .then(() => {
+            const btn = $('btn-copy-results');
+            if (!btn) return;
+            clearTimeout(state.copyFeedbackTimer);
+            const originalHtml =
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copia';
+            btn.innerHTML =
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Copiato';
+            state.copyFeedbackTimer = setTimeout(() => {
+              btn.innerHTML = originalHtml;
+            }, 1400);
+          })
+          .catch(() => {});
       }
     }
 
@@ -5170,14 +4702,12 @@ html[data-resolved-theme="dark"] .check-circle {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('PDF impasti esportato');
     }
 
     function handleImportFile(file) {
       if (!file) return;
       const nameLower = (file.name || '').toLowerCase();
       if (file.type && file.type !== 'application/pdf' && !nameLower.endsWith('.pdf')) {
-        showToast('Seleziona solo file PDF (.pdf)');
         return;
       }
 
@@ -5186,7 +4716,6 @@ html[data-resolved-theme="dark"] .check-circle {
         const buffer = reader.result;
         const sanitized = extractDoughsFromPdfBytes(new Uint8Array(buffer));
         if (!sanitized.ok) {
-          showToast(sanitized.error);
           return;
         }
 
@@ -5194,7 +4723,6 @@ html[data-resolved-theme="dark"] .check-circle {
         if (state.doughs.length === 0) {
           saveDoughs(incoming);
           renderList();
-          showToast('Importati ' + incoming.length + ' impasti dal PDF');
           return;
         }
 
@@ -5207,10 +4735,8 @@ html[data-resolved-theme="dark"] .check-circle {
               className: 'btn-primary',
               onClick: () => {
                 const merged = state.doughs.slice();
-                let renamed = 0;
                 incoming.forEach((d) => {
                   const uniqueName = makeUniqueDoughName(d.name, merged);
-                  if (uniqueName !== d.name) renamed++;
                   merged.push({
                     id: generateId('dough'),
                     name: uniqueName,
@@ -5221,11 +4747,6 @@ html[data-resolved-theme="dark"] .check-circle {
                 });
                 saveDoughs(merged);
                 renderList();
-                showToast(
-                  renamed > 0
-                    ? 'Importati ' + incoming.length + ' (' + renamed + ' rinominati)'
-                    : 'Importati ' + incoming.length + ' impasti'
-                );
               }
             },
             {
@@ -5234,7 +4755,6 @@ html[data-resolved-theme="dark"] .check-circle {
               onClick: () => {
                 saveDoughs(incoming);
                 renderList();
-                showToast('Lista sostituita (' + incoming.length + ' impasti)');
               }
             },
             {
@@ -5251,7 +4771,7 @@ html[data-resolved-theme="dark"] .check-circle {
     $('btn-theme-toggle').addEventListener('click', () => {
       const order = ['auto', 'light', 'dark'];
       const next = order[(order.indexOf(state.themePref) + 1) % order.length];
-      applyTheme(next, true);
+      applyTheme(next);
     });
 
     $('btn-new-dough').addEventListener('click', () => openEditView(null));
@@ -5287,10 +4807,6 @@ html[data-resolved-theme="dark"] .check-circle {
       }
     });
 
-    $('btn-edit-duplicate').addEventListener('click', () => {
-      if (state.editingId) duplicateDoughById(state.editingId, true);
-    });
-
     $('btn-delete-dough').addEventListener('click', () => {
       if (!state.editingId) return;
       const target = state.doughs.find((d) => d.id === state.editingId);
@@ -5306,7 +4822,6 @@ html[data-resolved-theme="dark"] .check-circle {
               saveDoughs(filtered);
               renderList();
               switchView('list', 'back');
-              showToast('Impasto eliminato');
             }
           },
           {
@@ -5322,26 +4837,8 @@ html[data-resolved-theme="dark"] .check-circle {
       if (state.calcDoughId) openEditView(state.calcDoughId);
     });
 
-    $('btn-mode-water').addEventListener('click', () => setCalcMode('water'));
-    $('btn-mode-panetti').addEventListener('click', () => setCalcMode('panetti'));
-
-    $('btn-wakelock').addEventListener('click', () => {
-      state.wakeLockEnabled = !state.wakeLockEnabled;
-      try {
-        localStorage.setItem(WAKELOCK_STORAGE_KEY, state.wakeLockEnabled ? 'on' : 'off');
-      } catch (e) {}
-      syncWakeLock();
-      showToast(state.wakeLockEnabled ? 'Schermo sempre acceso attivo' : 'Schermo sempre acceso disattivato');
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      syncWakeLock();
-    });
-
     $('calc-input').addEventListener('input', renderCalcResults);
     $('calc-anchor-input').addEventListener('input', renderCalcResults);
-    $('calc-panetti-count').addEventListener('input', renderCalcResults);
-    $('calc-panetti-weight').addEventListener('input', renderCalcResults);
 
     $('btn-calc-clear').addEventListener('click', () => {
       const input = $('calc-input');
@@ -5353,7 +4850,6 @@ html[data-resolved-theme="dark"] .check-circle {
     $('btn-weigh-reset').addEventListener('click', () => {
       state.checkedIngredients.clear();
       renderCalcResults();
-      showToast('Spunte azzerate');
     });
 
     $('btn-copy-results').addEventListener('click', copyCalculatedResults);
@@ -5393,10 +4889,6 @@ html[data-resolved-theme="dark"] .check-circle {
     }
 
     // Boot
-    try {
-      const wlPref = localStorage.getItem(WAKELOCK_STORAGE_KEY);
-      state.wakeLockEnabled = wlPref !== 'off';
-    } catch (e) {}
     initTheme();
     state.doughs = loadDoughs();
     renderList();
@@ -5419,12 +4911,10 @@ html[data-resolved-theme="dark"] .check-circle {
     computeBakersPercentages,
     getDoughHydrationInfo,
     calculateDough,
-    calculateDoughByPanetti,
     calculateWaterTemperature,
     validateDoughDraft,
     sanitizeImportedPayload,
     makeUniqueDoughName,
-    duplicateDoughObject,
     buildDoughsPdfBytes,
     extractDoughsFromPdfBytes
   };
